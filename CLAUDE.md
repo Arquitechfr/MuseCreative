@@ -37,3 +37,15 @@ Depuis le 29/10/2026, la production est déployée par **Dokploy** (self-hosted 
 - Jamais de tiret cadratin (U+2014), de barre horizontale (U+2015) ni de demi-cadratin entouré d'espaces (U+2013) dans le code, les commentaires, la doc, les textes d'UI, les messages de commit et de PR. Selon le rôle du tiret : virgules, deux-points, parenthèses ou deux phrases. Ne pas le remplacer par un trait d'union entouré d'espaces : reformuler. Plages numériques : `10-20` ou « de 10 à 20 ».
 - Les tirets déjà présents ne bloquent pas : les corriger seulement dans les lignes déjà modifiées.
 - `.slopguardrc.json` configure le scanner et les hooks anti-slop pour ce dépôt (chemins ignorés, règles coupées).
+
+## Mémoire & Base de connaissances Obsidian (Priorité absolue)
+
+- **Priorité absolue** : La mémoire Obsidian est la source de vérité principale et prioritaire sur l'ensemble pour tous les agents.
+- **Emplacement du coffre** : `/mnt/Externe/Projets/Obsidian/ArquiTech/MuseCreative/`
+- **Deux points d'accès (synchronisés automatiquement)** :
+  1. En local : fichiers Markdown directs dans `/mnt/Externe/Projets/Obsidian/ArquiTech/MuseCreative/` (ou serveur MCP local sur le port 27123 / HTTPS 27124).
+  2. Via MCP externe : `https://brain.arquitech.fr/mcp/` (authentification Doppler `OBSIDIAN_MCP_EXTERNE`, projet `claude`, config `prd`).
+- **Principe d'inscription** : Toutes les modifications majeures (décisions d'architecture, intégrations API, modules IA/génération, déploiements Dokploy) doivent être inscrites dans Obsidian.
+- **Cadence** : Pas immédiatement à chaque micro-modification en cours de route, mais après la validation d'une grosse modification (fonctionnalité validée, jalon atteint, tests passants).
+- **Autonomie de l'agent** : L'agent met à jour `Journal des Evolutions.md`, les ADR, la documentation et supprime ou archive les éléments obsolètes de façon autonome sans attendre d'ordre explicite.
+- **Outils** : Skill `obsidian` et utilitaire CLI `obsidian-memory`.
