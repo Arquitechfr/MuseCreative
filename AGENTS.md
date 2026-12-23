@@ -2,7 +2,14 @@
 
 > `CLAUDE.md` dans ce dossier est un lien symbolique vers `AGENTS.md` : ce fichier est la source canonique, toute modification se fait ici uniquement.
 
-App React 19 + Vite (front) servie par un serveur Express (`server.ts`) qui expose aussi l'API (`/api/health`, `/api/generate`, `/api/feedback`, `/api/waitlist`). Firebase côté client, Brevo côté serveur.
+Une muse interviewe l'autrice sur son livre, et ses réponses deviennent ses posts. Trois parcours : découverte sans compte, compte gratuit, offre payante.
+
+App React 19 + Vite (`src/`) servie par un serveur Express (`server.ts` et `server/`) :
+
+- `src/commun/` : types, muses, questions et calcul du calendrier, partagés entre le site et le serveur.
+- `server/api.ts` : toutes les routes. `server/ia.ts` : consignes et appels à Scaleway. `server/taches.ts` : emails programmés.
+- Le navigateur n'utilise Firebase que pour la connexion. Toutes les données passent par le serveur (`comptes/{uid}` dans Firestore), pour que l'offre et les limites ne puissent pas être contournées.
+- `docs/mise-en-ligne.md` : variables à renseigner et ordre des étapes.
 
 ## Commandes de dev
 
@@ -12,6 +19,7 @@ Gestionnaire de paquets : **pnpm** uniquement.
 pnpm install         # dépendances (met à jour pnpm-lock.yaml)
 pnpm dev             # serveur Express + Vite en middleware (tsx server.ts), port 9102 par défaut
 pnpm lint            # vérification des types (tsc --noEmit)
+pnpm test            # tests (calendrier, limites, IA, emails programmés)
 pnpm build           # vite build + bundle esbuild du serveur → dist/server.cjs
 pnpm start           # lance le build de prod en local (node dist/server.cjs)
 ```

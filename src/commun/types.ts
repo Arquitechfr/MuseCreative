@@ -1,0 +1,83 @@
+// Types partagés entre le site et le serveur.
+export type CleMuse = 'Amie' | 'Ennemie' | 'Neutre';
+export type ChoixMuse = CleMuse | 'Toutes';
+export type Format = 'Carrousel' | 'Reel' | 'Texte';
+
+export interface QuestionPosee {
+  muse: CleMuse;
+  question: string;
+  relance: string;
+}
+
+export interface ReponseDonnee {
+  muse: CleMuse;
+  question: string;
+  texte: string;
+}
+
+export interface Livre {
+  id: string;
+  univers: string;
+  titre: string;
+  genre: string;
+  /** 0 : en écriture, 1 : sort bientôt, 2 : sorti */
+  etape: number;
+  /** AAAA-MM-JJ, ou vide */
+  sortie: string;
+  resume: string;
+  secret: string;
+  /** Nom du fichier ajouté. Le texte du synopsis reste sur le serveur. */
+  synopsisNom: string;
+}
+
+export interface Reponse extends ReponseDonnee {
+  id: string;
+  livre: string;
+  date: number;
+  /** En gratuit, la muse relit 12 réponses au maximum. */
+  relue: boolean;
+}
+
+export interface Post {
+  id: string;
+  livre: string;
+  interview: string;
+  essai: boolean;
+  date: number;
+  ordre: number;
+  titre: string;
+  lignes: string[];
+  /** Ce qu'il faut filmer, pour un reel. */
+  plans: string[];
+  /** 0 : en écriture, 1 : avant la sortie, 2 : après la sortie */
+  moment: number;
+  format: Format;
+  muse: CleMuse;
+  reponse: string;
+  source: string;
+  publie: boolean;
+}
+
+export interface Etat {
+  prenom: string;
+  email: string;
+  payante: boolean;
+  /** Vrai si l'offre vient d'un paiement Stripe (et non d'un accès testeuse). */
+  stripe: boolean;
+  abonnement: boolean;
+  /** Date de fin si l'abonnement est arrêté, sinon 0. */
+  finLe: number;
+  semaine: boolean;
+  prevenir: boolean;
+  /** Date de la prochaine interview gratuite, 0 si elle est disponible. */
+  prochaine: number;
+  limiteDuJour: boolean;
+  livres: Livre[];
+  reponses: Reponse[];
+  posts: Post[];
+}
+
+export interface OffrePublique {
+  ouverte: boolean;
+  prix: string;
+}

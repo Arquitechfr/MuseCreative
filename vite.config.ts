@@ -1,11 +1,10 @@
-import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
-    plugins: [react(), tailwindcss()],
+    plugins: [react()],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),
@@ -20,9 +19,7 @@ export default defineConfig(() => {
         output: {
           manualChunks: {
             'react-vendor': ['react', 'react-dom'],
-            'motion': ['motion'],
-            'icons': ['lucide-react'],
-            'firebase': ['firebase/app', 'firebase/auth', 'firebase/firestore'],
+            'firebase': ['firebase/app', 'firebase/auth'],
             'router': ['react-router-dom'],
           },
         },

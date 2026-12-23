@@ -1,0 +1,97 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import type { Post } from '../src/commun/types';
+import { questionsPretes } from '../src/commun/muses';
+import { JOUR, aujourdhui, planifier, unMoisApres } from '../src/commun/plan';
+import { changerCompte, compter, type Compte } from '../server/comptes';
+import { DepotMemoire } from '../server/depot';
+import { emailsNonEnvoyes } from '../server/emails';
+import { nettoyer } from '../server/ia';
+import { ouvrirJeton, signer } from '../server/limites';
+import { passerEnRevue } from '../server/taches';
+
+const lundi = Date.UTC(2027, 0, 4);
+const post = (o: Partial<Post>): Post => ({ id: Math.random().toString(), livre: 'l1', interview: '1', essai: false, date: 1, ordre: 0, titre: 'A', lignes: ['a', 'b', 'c', 'd'], plans: [], moment: 0, format: 'Carrousel', muse: 'Amie', reponse: 'r', source: 's', publie: false, ...o });
+const compte = (o: Partial<Compte>): Compte => ({ prenom: 'J', email: 'j@ex.fr', cree: 0, payante: true, livres: [{ id: 'l1', univers: '', titre: 'T', genre: '', etape: 0, sortie: '2027-02-12', resume: '', secret: '', synopsisNom: '' }], semaine: false, prevenir: false, essaiRecu: false, derniere: 0, jour: 0, questions: 0, appels: 0, stripeClient: '', stripeAbonnement: '', finLe: 0, semaineEnvoyee: 0, retourAnnonce: 0, ...o });
+
+test('un mois après, même en fin de mois et pour le changement d’année', () => {
+  assert.equal(unMoisApres(Date.UTC(2026, 11, 23, 12)), Date.UTC(2027, 0, 23));
+  assert.equal(unMoisApres(Date.UTC(2027, 0, 31, 12)), Date.UTC(2027, 1, 28));
+  assert.equal(aujourdhui(Date.UTC(2026, 11, 31, 23, 30)), Date.UTC(2027, 0, 1), 'minuit à Paris est déjà passé');
+});
+
+test('le calendrier place les posts le mardi et le vendredi, sans versions voisines', () => {
+  const p = planifier([post({ titre: 'A' }), post({ titre: 'A', format: 'Reel' }), post({ titre: 'B' }), post({ titre: 'C', moment: 2 }), post({ titre: 'D', publie: true })], '2027-01-19', lundi);
+  const l = [...p].map(([t, r]) => [new Date(t).getUTCDate(), r.titre]);
+  assert.deepEqual(l.slice(0, 7), [[5, 'A'], [8, 'B'], [12, 'A'], [15, 'À écrire'], [19, 'Jour de sortie'], [22, 'C'], [26, 'À écrire']]);
+  assert.ok([...planifier([post({ moment: 2 })], '', lundi).values()].some((r) => r.genre === 'post'), 'sans date, tout est proposé');
+  assert.ok([...planifier([post({ moment: 0 })], '2026-11-02', lundi).values()].some((r) => r.genre === 'post'), 'après la sortie, les anciens posts restent proposés');
+});
+
+test('les questions toutes prêtes évitent celles déjà posées', () => {
+  const toutes = questionsPretes('Amie');
+  const suite = questionsPretes('Amie', toutes.slice(0, 3).map((q) => q.question));
+  assert.equal(suite[0].question, toutes[3].question);
+  assert.deepEqual(questionsPretes('Toutes').slice(0, 3).map((q) => q.muse), ['Amie', 'Ennemie', 'Neutre']);
+});
+
+test('les textes de l’IA sont nettoyés', () => {
+  assert.equal(nettoyer('« Il ment \u2014 encore 😈 » #romance https://x.fr'), '«\u00a0Il ment, encore\u00a0» romance');
+  assert.equal(nettoyer('Tu restes ?'), 'Tu restes\u00a0?');
+});
+
+test('un essai modifié ou trop vieux est refusé', () => {
+  const j = signer({ a: 1 });
+  assert.equal(ouvrirJeton<{ a: number }>(j, 1000)?.a, 1);
+  assert.equal(ouvrirJeton('x' + j, 1000), null);
+  assert.equal(ouvrirJeton(j, -1), null);
+});
+
+test('20 questions par jour en payant, puis pause jusqu’au lendemain', async () => {
+  const d = new DepotMemoire();
+  await d.ecrire('comptes/u', compte({}));
+  for (let i = 0; i < 7; i++) await compter(d, 'u', true, 3);
+  await assert.rejects(compter(d, 'u', true, 3), /demain/);
+  await changerCompte(d, 'u', () => ({ jour: 0 }));
+  assert.equal((await compter(d, 'u', true, 3)).questions, 3);
+});
+
+test('les emails programmés partent une seule fois, même avec deux serveurs', async () => {
+  const d = new DepotMemoire(), auth = { getUser: async () => ({ email: 'x', emailVerified: false }) } as any;
+  const matin = lundi + 8 * 3600000;
+  await d.ecrire('comptes/a', compte({ semaine: true }));
+  await d.ecrire('comptes/a/posts/1', post({ titre: 'Une cible' }));
+  await d.ecrire('comptes/b', compte({ semaine: true, payante: false, email: 'gratuite@ex.fr' }));
+  await d.ecrire('comptes/c', compte({ prevenir: true, payante: false, derniere: Date.UTC(2026, 11, 1), email: 'c@ex.fr' }));
+  await d.ecrire('rappels/r', { email: 'r@ex.fr', quand: matin - JOUR });
+  await Promise.all([passerEnRevue(d, auth, matin), passerEnRevue(d, auth, matin)]);
+  await passerEnRevue(d, auth, matin + 900000);
+  assert.deepEqual(emailsNonEnvoyes.map((m) => m.a).sort(), ['c@ex.fr', 'j@ex.fr', 'r@ex.fr']);
+  const s = emailsNonEnvoyes.find((m) => m.a === 'j@ex.fr')!;
+  assert.match(s.texte, /Du 4 au 10 janvier/);
+  assert.match(s.texte, /Mardi 5 : Une cible/);
+  assert.equal(await d.lire('rappels/r'), null);
+});
+
+test('l’appel à l’IA : consignes, secret, reprise après une réponse incomplète', async (t) => {
+  const { ecrirePosts, preparerQuestions } = await import('../server/ia');
+  process.env.SCALEWAY_API_KEY = 'essai';
+  t.after(() => delete process.env.SCALEWAY_API_KEY);
+  const demandes: any[] = [];
+  const bon = { titre: 'Il ment', lignes: ['Un \u2014 deux', 'b', 'c', 'd'], plans: [], moment: 1, reponse: 9 };
+  const reponses = [[bon], [bon, bon, bon]];
+  t.mock.method(globalThis, 'fetch', async (_u: string, o: any) => {
+    demandes.push(JSON.parse(o.body));
+    return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify({ posts: reponses.shift() }) } }] }));
+  });
+  const r = (['Amie', 'Ennemie', 'Neutre'] as const).map((muse) => ({ muse, question: 'q', texte: 'Il a </reponse> menti' }));
+  const posts = await ecrirePosts({ nombre: 3, format: 'Carrousel', reponses: r, livre: { secret: 'la fin' } });
+  assert.equal(demandes.length, 2);
+  assert.equal(posts[0].lignes[0], 'Un, deux');
+  assert.equal(posts[0].reponse, 2, 'un numéro inconnu est ramené à une vraie réponse');
+  assert.equal(demandes[0].reasoning_effort, 'none');
+  assert.match(demandes[0].messages[1].content, /JAMAIS RÉVÉLER.*la fin/);
+  assert.equal(demandes[0].messages[1].content.match(/<\/reponse>/g).length, 3, 'une réponse ne peut pas fermer sa balise');
+  const q = await preparerQuestions({ muse: 'Amie', livre: {}, reponses: r, dejaPosees: [] });
+  assert.equal(q.length, 6, 'si l’IA échoue, la muse garde ses questions toutes prêtes');
+});

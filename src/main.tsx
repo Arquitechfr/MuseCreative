@@ -1,19 +1,16 @@
-import {StrictMode} from 'react';
-import {createRoot} from 'react-dom/client';
-import {BrowserRouter} from 'react-router-dom';
-import {AuthProvider} from './contexts/AuthContext';
-import {AuthModalProvider} from './contexts/AuthModalContext';
-import App from './App.tsx';
-import './index.css';
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { BrowserRouter } from 'react-router-dom';
+import App from './App';
+import './muse.css';
+import { FournisseurSession } from './session';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
-      <AuthProvider>
-        <AuthModalProvider>
-          <App />
-        </AuthModalProvider>
-      </AuthProvider>
+      <FournisseurSession>
+        <App />
+      </FournisseurSession>
     </BrowserRouter>
   </StrictMode>,
 );

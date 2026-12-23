@@ -1,55 +1,73 @@
-import { Routes, Route, Navigate } from "react-router-dom";
-import { useAuth } from "./contexts/AuthContext";
-import Header from "./components/Header";
-import Footer from "./components/Footer";
-import HomeFlow from "./pages/HomeFlow";
-import DashboardPage from "./pages/DashboardPage";
-import FavoritesPage from "./pages/FavoritesPage";
-import SettingsPage from "./pages/SettingsPage";
-import LegalNoticePage from "./pages/LegalNoticePage";
-import PrivacyPolicyPage from "./pages/PrivacyPolicyPage";
-import ScrollToTop from "./components/ScrollToTop";
-import GoldDust from "./components/olympe/GoldDust";
+import { useEffect, type ReactNode } from 'react';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import Page from './composants/Page';
+import { Connexion, Inscription } from './ecrans/Acces';
+import Calendrier from './ecrans/Calendrier';
+import { AuRevoir, Compte, Depart } from './ecrans/Compte';
+import Decouverte from './ecrans/Decouverte';
+import { Accueil, MonInterview } from './ecrans/Espace';
+import { Confidentialite, Mentions } from './ecrans/Legal';
+import { MesLivres, PresenterLivre } from './ecrans/Livres';
+import { Offre, Paiement } from './ecrans/Offre';
+import Posts from './ecrans/Posts';
+import Reponses from './ecrans/Reponses';
+import { useSession } from './session';
 
-function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  const { isAuthenticated, loading } = useAuth();
+function Patience() {
+  const { erreur, recharger, sortir } = useSession();
+  return (
+    <Page doree sansCompte>
+      <main className="contenu message" aria-live="polite">
+        {erreur ? (
+          <>
+            <h1 className="t1">Ton espace ne s'ouvre pas</h1>
+            <p className="sous-titre">{erreur}</p>
+            <button className="btn moyen" onClick={() => void recharger()}>Réessayer</button>
+            <button className="lien" onClick={() => void sortir()}>Me déconnecter</button>
+          </>
+        ) : <p className="sous-titre">Ton espace s'ouvre.</p>}
+      </main>
+    </Page>
+  );
+}
 
-  if (loading) {
-    return (
-      <div className="flex-grow flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-[#B89A62]/30 border-t-[#8F7242] rounded-full animate-spin" />
-      </div>
-    );
-  }
+function Prive({ children, payante }: { children: ReactNode; payante?: boolean }) {
+  const { etat } = useSession();
+  if (etat === undefined) return <Patience />;
+  if (!etat) return <Navigate to="/connexion" replace />;
+  if (payante && !etat.payante) return <Navigate to="/offre" replace />;
+  return children;
+}
 
-  if (!isAuthenticated) {
-    return <Navigate to="/" replace />;
-  }
-
-  return <>{children}</>;
+function Racine() {
+  const { etat } = useSession();
+  return etat ? <Navigate to="/mon-espace" replace /> : <Decouverte />;
 }
 
 export default function App() {
+  const { pathname } = useLocation();
+  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
   return (
-    <div className="min-h-screen bg-[radial-gradient(ellipse_70%_55%_at_50%_0%,#FFFDF8_0%,#FAF8F5_60%)] text-[#1A1715] flex flex-col selection:bg-[#C5A876]/20 selection:text-[#1A1715] relative overflow-x-hidden">
-      <GoldDust />
-
-      <ScrollToTop />
-      <Header />
-
-      <main className="flex-grow py-8 relative z-[2]">
-        <Routes>
-          <Route path="/" element={<HomeFlow />} />
-          <Route path="/mon-espace" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
-          <Route path="/mes-favoris" element={<ProtectedRoute><FavoritesPage /></ProtectedRoute>} />
-          <Route path="/parametres" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
-          <Route path="/mentions-legales" element={<LegalNoticePage />} />
-          <Route path="/politique-de-confidentialite" element={<PrivacyPolicyPage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </main>
-
-      <Footer />
-    </div>
+    <Routes>
+      <Route path="/" element={<Racine />} />
+      <Route path="/inscription" element={<Inscription />} />
+      <Route path="/connexion" element={<Connexion />} />
+      <Route path="/mon-livre" element={<Prive><PresenterLivre /></Prive>} />
+      <Route path="/mon-espace" element={<Prive><Accueil /></Prive>} />
+      <Route path="/interview" element={<Prive><MonInterview /></Prive>} />
+      <Route path="/mes-posts" element={<Prive><Posts /></Prive>} />
+      <Route path="/mes-reponses" element={<Prive><Reponses /></Prive>} />
+      <Route path="/calendrier" element={<Prive payante><Calendrier /></Prive>} />
+      <Route path="/mes-livres" element={<Prive payante><MesLivres /></Prive>} />
+      <Route path="/offre" element={<Offre />} />
+      <Route path="/paiement" element={<Prive><Paiement /></Prive>} />
+      <Route path="/compte" element={<Prive><Compte /></Prive>} />
+      <Route path="/partir" element={<Prive><Depart /></Prive>} />
+      <Route path="/au-revoir" element={<AuRevoir />} />
+      <Route path="/mentions-legales" element={<Mentions />} />
+      <Route path="/politique-de-confidentialite" element={<Confidentialite />} />
+      <Route path="/parametres" element={<Navigate to="/compte" replace />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   );
 }
