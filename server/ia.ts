@@ -2,8 +2,8 @@ import { CLES, FORMATS, MOMENTS, MUSES, PLANS, questionsPretes } from '../src/co
 import type { ChoixMuse, CleMuse, Format, QuestionPosee, ReponseDonnee } from '../src/commun/types';
 import { enProduction } from './depot';
 
-const ADRESSE = 'https://api.scaleway.ai/v1/chat/completions';
-const MODELE = () => process.env.SCALEWAY_MODEL || 'qwen3.6-35b-a3b';
+const ADRESSE = () => `${(process.env.SCALEWAY_AI_BASE_URL || 'https://api.scaleway.ai/v1').replace(/\/$/, '')}/chat/completions`;
+const MODELE = () => process.env.SCALEWAY_AI_MODEL || 'qwen3.6-35b-a3b';
 
 const TONS: Record<CleMuse, string> = {
   Amie: "La Bestfriend : complice et drôle. Elle parle comme une copine qui a adoré le livre et qui n'en peut plus des personnages. Elle taquine, elle exagère un peu, elle prend parti.",
@@ -35,7 +35,7 @@ export interface ContexteLivre {
 }
 
 async function appeler<T>(nom: string, schema: object, systeme: string, demande: string, temperature: number): Promise<T> {
-  const r = await fetch(ADRESSE, {
+  const r = await fetch(ADRESSE(), {
     method: 'POST',
     signal: AbortSignal.timeout(40000),
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.SCALEWAY_API_KEY}` },
