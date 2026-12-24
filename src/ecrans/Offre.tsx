@@ -59,7 +59,7 @@ export function Offre() {
   const offre = useOffre();
   const maison = etat ? '/mon-espace' : '/';
   return (
-    <Page doree retour={() => aller(maison)}>
+    <Page retour={() => aller(maison)}>
       <main className="contenu centre" style={{ paddingTop: 64 }}>
         <div className="titre-page">
           <h1 className="t1">Ta muse, quand tu veux</h1>
@@ -110,7 +110,7 @@ export function Paiement() {
     }
   };
   return (
-    <Page doree retour={() => aller('/offre')}>
+    <Page retour={() => aller('/offre')}>
       <main className="contenu centre" style={{ paddingTop: 56, gap: 36 }}>
         <div className="titre-page">
           <h1 className="t1">Ta muse, quand tu veux</h1>

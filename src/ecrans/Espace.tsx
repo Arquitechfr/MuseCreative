@@ -20,16 +20,16 @@ export function Accueil() {
       : etat.posts.some((p) => p.essai) && etat.posts.every((p) => p.essai) ? 'Tes 3 premiers posts sont dans «\u00a0Mes posts\u00a0».'
         : etat.posts.length ? 'Tes posts sont dans «\u00a0Mes posts\u00a0».' : "Ta première interview t'attend.";
   return (
-    <Page doree onglets>
+    <Page onglets>
       <main className="contenu">
         <div className="titre-page">
-          <h1 className="t1 grand">Bonjour {etat.prenom}</h1>
+          <h1 className="t1 grand">Bonjour {etat.prenom.charAt(0).toLocaleUpperCase('fr') + etat.prenom.slice(1)}</h1>
           <p className="sous-titre">{phrase}</p>
         </div>
         {etat.prochaine && !etat.payante ? (
           <section className="carte invitation">
             <h2 className="t2 geant">Ta muse revient le {jourMois(etat.prochaine)}</h2>
-            <p className="courant" style={{ fontSize: 18, maxWidth: '44ch' }}>En attendant, étoffe tes réponses : elle les relira avant de te poser ses prochaines questions.</p>
+            <p className="courant" style={{ maxWidth: '44ch' }}>En attendant, étoffe tes réponses : elle les relira avant de te poser ses prochaines questions.</p>
             <button className="btn moyen" onClick={() => aller('/mes-reponses')}>Étoffer mes réponses</button>
             <button className="lien" onClick={() => aller('/offre')}>Continuer sans attendre</button>
           </section>
@@ -38,11 +38,11 @@ export function Accueil() {
             <h2 className="t2 geant">Ta muse a 3{'\u00a0'}questions pour toi</h2>
             {etat.payante && etat.livres.length > 1 ? (
               <>
-                <p className="courant" style={{ fontSize: 18 }}>On parle de quel livre ?</p>
+                <p className="courant">On parle de quel livre ?</p>
                 <Choix nom="Livre" className="choix centre" valeur={actuel.id} changer={setLivre} options={etat.livres.map((l, i) => [l.id, l.titre || `Livre ${i + 1}`])} />
               </>
             ) : (
-              <p className="courant" style={{ fontSize: 18 }}>{etat.reponses.length ? 'Elle a relu tes réponses et part de là. ' : 'Réponds-lui comme tu parlerais à une amie. '}Tu repars avec 5{'\u00a0'}posts.</p>
+              <p className="courant">{etat.reponses.length ? 'Elle a relu tes réponses et part de là. ' : 'Réponds-lui comme tu parlerais à une amie. '}Tu repars avec 5{'\u00a0'}posts.</p>
             )}
             <button className="btn moyen" onClick={() => aller('/interview?livre=' + actuel.id)}>Commencer l'interview</button>
             {!etat.payante && <p className="petit">Une interview par mois avec le compte gratuit.</p>}
@@ -61,7 +61,7 @@ export function MonInterview() {
   if (!ouverte) return <Navigate to="/mon-espace" replace />;
   if (etat.limiteDuJour) {
     return (
-      <Page doree>
+      <Page>
         <main className="contenu message">
           <h1 className="t1">Ta muse se repose jusqu'à demain</h1>
           <p className="sous-titre">Tu as déjà répondu à 20 questions aujourd'hui. Tout est gardé.</p>

@@ -9,6 +9,7 @@ import { essaiGarde } from '../session';
 
 /** Une interview, trois posts, sans compte. Rien n'est affiché avant l'email. */
 export default function Decouverte() {
+  const [commence, setCommence] = useState(false);
   const [essai, setEssai] = useState<{ jeton: string; format: Format } | null>(null);
   const [envoye, setEnvoye] = useState(false);
   const [email, setEmail] = useState('');
@@ -16,10 +17,24 @@ export default function Decouverte() {
   const [erreur, setErreur] = useState('');
   const [attente, setAttente] = useState(false);
 
+  if (!commence) {
+    return (
+      <Page poussiere>
+        <main className="contenu bienvenue">
+          <h1 className="t1 accueil">Invoque ta muse</h1>
+          <p className="promesse">Muse Créative t'interviewe sur ton livre et transforme tes réponses en posts pour tes réseaux.</p>
+          <button className="btn moyen" style={{ maxWidth: 340 }} onClick={() => { setCommence(true); window.scrollTo(0, 0); }}>Commencer mon interview</button>
+          <p className="petit">3 questions, 3 posts. Gratuit et sans inscription.</p>
+        </main>
+      </Page>
+    );
+  }
+
   if (!essai) {
     return (
       <Interview
         nombre={3}
+        sortir={() => setCommence(false)}
         noteIA="L'IA ne lit que ce que tu écris ici."
         questions={(m) => questionsPretes(m)}
         terminer={async (format, reponses) => {
@@ -28,22 +43,11 @@ export default function Decouverte() {
           window.scrollTo(0, 0);
         }}
         autourDuFormat={(bloc) => (
-          <main className="contenu format">
-            <div className="titre-page" style={{ gap: 16 }}>
-              <h1 className="t1 accueil">Invoque ta muse</h1>
-              <p className="sous-titre" style={{ fontSize: 22 }}>Elle te pose 3 questions sur ton livre et en tire 3 posts pour tes réseaux.</p>
-            </div>
-            <div className="bloc-format">
-              <h2 className="sous-titre" style={{ fontSize: 24 }}>D'abord, tu veux publier quoi ?</h2>
-              {bloc}
-            </div>
-            <section className="encart" style={{ gap: 8 }}>
-              <h2 className="t2" style={{ fontSize: 27 }}>Le conseil de la fondatrice</h2>
-              <p className="courant" style={{ fontSize: 15 }}>Chaque format se décline en un autre : un reel se transforme facilement en carrousel, et vice versa.</p>
-            </section>
-            <p className="petit au-centre" style={{ maxWidth: '62ch' }}>
-              <strong style={{ fontWeight: 600, color: 'var(--encre)' }}>Gratuit et sans inscription.</strong> C'est notre IA qui rédige tes posts. Elle se base uniquement sur ce que tu écris : elle ne stocke rien et n'invente rien sur ton histoire. <Link to="/politique-de-confidentialite">Lire notre politique de confidentialité</Link>
-            </p>
+          <main className="contenu format" style={{ paddingTop: 72, gap: 36 }}>
+            <h1 className="t1 grand au-centre">Tu veux publier quoi ?</h1>
+            {bloc}
+            <p className="courant au-centre" style={{ maxWidth: '52ch' }}><strong style={{ fontWeight: 600 }}>Le conseil de la fondatrice :</strong> un reel se transforme facilement en carrousel, et vice versa.</p>
+            <p className="petit au-centre" style={{ maxWidth: '58ch' }}>C'est notre IA qui rédige tes posts, uniquement à partir de ce que tu écris. Elle ne stocke rien. <Link to="/politique-de-confidentialite">Politique de confidentialité</Link></p>
           </main>
         )}
       />
@@ -69,7 +73,7 @@ export default function Decouverte() {
 
   if (!envoye) {
     return (
-      <Page doree>
+      <Page>
         <main className="contenu centre" style={{ paddingTop: 64 }}>
           <h1 className="t1 au-centre">Tes 3 {nom} sont prêts</h1>
           <form className="carte email" onSubmit={envoyer} noValidate>
@@ -86,7 +90,7 @@ export default function Decouverte() {
   }
 
   return (
-    <Page doree>
+    <Page>
       <main className="contenu centre" style={{ paddingTop: 64 }}>
         <div className="titre-page">
           <h1 className="t1">Tes {nom} sont envoyés</h1>
@@ -96,7 +100,7 @@ export default function Decouverte() {
           <h2 className="t2 geant" style={{ fontSize: 'clamp(34px, 5vw, 60px)' }}>Continue avec un compte gratuit</h2>
           <p className="courant" style={{ maxWidth: '44ch' }}>Crée-le maintenant et tu gardes tes 3 posts et tes réponses. Ta muse t'interroge ensuite chaque mois, sans se répéter.</p>
           <Link to="/inscription" className="btn plein" style={{ maxWidth: 380, marginTop: 8 }}>Créer mon compte gratuit</Link>
-          <button className="lien" onClick={() => { setEssai(null); setEnvoye(false); setEmail(''); }}>Plus tard</button>
+          <button className="lien" onClick={() => { setEssai(null); setCommence(false); setEnvoye(false); setEmail(''); }}>Plus tard</button>
         </section>
       </main>
     </Page>

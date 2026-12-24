@@ -115,7 +115,7 @@ export function Depart() {
     }
   };
   return (
-    <Page doree sansCompte retour={() => aller('/compte')}>
+    <Page sansCompte retour={() => aller('/compte')}>
       <main className="contenu formulaire">
         <section className="carte saisie">
           <h1 className="t1 carte-titre">Pourquoi tu pars ?</h1>
@@ -138,7 +138,7 @@ export function Depart() {
 
 export function AuRevoir() {
   return (
-    <Page doree sansCompte>
+    <Page sansCompte>
       <main className="contenu message">
         <h1 className="t1">Ton compte est supprimé</h1>
         <p className="sous-titre">Tes posts et tes réponses aussi. Bonne route à ton livre.</p>

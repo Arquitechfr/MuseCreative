@@ -16,7 +16,7 @@ import { useSession } from './session';
 function Patience() {
   const { erreur, recharger, sortir } = useSession();
   return (
-    <Page doree sansCompte>
+    <Page sansCompte>
       <main className="contenu message" aria-live="polite">
         {erreur ? (
           <>

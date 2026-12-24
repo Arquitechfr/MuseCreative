@@ -62,7 +62,7 @@ export function Inscription() {
     void tenter(() => inscrire(prenom.trim(), email.trim(), mdp));
   };
   return (
-    <Page doree>
+    <Page>
       <main className="contenu formulaire">
         <form className="carte saisie" onSubmit={creer} noValidate>
           <h1 className="t1 carte-titre">Crée ton compte gratuit</h1>
@@ -91,7 +91,7 @@ export function Connexion() {
   if (etat) return <Suite />;
   const adresse = /^\S+@\S+\.\S{2,}$/.test(email.trim());
   return (
-    <Page doree sansCompte>
+    <Page sansCompte>
       <main className="contenu formulaire">
         <form className="carte saisie" noValidate onSubmit={(e) => { e.preventDefault(); if (!adresse || !mdp) return setErreur('Écris ton adresse et ton mot de passe.'); void tenter(() => connecter(email.trim(), mdp)); }}>
           <h1 className="t1 carte-titre">Retrouve ta muse</h1>

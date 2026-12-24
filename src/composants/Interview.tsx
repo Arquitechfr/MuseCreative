@@ -1,9 +1,10 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type PointerEvent, type ReactNode } from 'react';
 import { Erreur } from '../api';
 import { CLES, CLES_FORMATS, FORMATS, MUSES } from '../commun/muses';
 import type { ChoixMuse, Format, QuestionPosee, ReponseDonnee } from '../commun/types';
 import { Choix } from './Champs';
 import Page from './Page';
+import { emitGoldDust } from './poussiere';
 
 type Ecran = 'format' | 'muse' | 'preparation' | 'question' | 'relance' | 'attente' | 'panne' | 'limite';
 
@@ -20,6 +21,13 @@ interface Props {
 }
 
 const VIDE = ['', '', ''];
+
+/** La lueur dorée de l'arche suit la souris. */
+const suivre = (e: PointerEvent<HTMLElement>) => {
+  const r = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`);
+  e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`);
+};
 const COURTE = 90;
 
 export default function Interview(p: Props) {
@@ -114,7 +122,7 @@ export default function Interview(p: Props) {
 
   if (ecran === 'format') {
     return (
-      <Page retour={p.sortir && retour}>
+      <Page poussiere retour={p.sortir && retour}>
         {p.autourDuFormat(
           <div className="bloc-format">
             <Choix nom="Format" className="choix centre formats" valeur={format} changer={setFormat} options={CLES_FORMATS.map((f) => [f, FORMATS[f].nom])} />
@@ -128,7 +136,7 @@ export default function Interview(p: Props) {
 
   if (ecran === 'muse') {
     return (
-      <Page retour={retour}>
+      <Page poussiere retour={retour}>
         <main className="contenu centre">
           <div className="titre-page">
             <h1 className="t1 grand">Qui t'interroge ?</h1>
@@ -137,7 +145,7 @@ export default function Interview(p: Props) {
           {erreur && <p className="erreur" role="alert">{erreur}</p>}
           <div className="arches">
             {CLES.map((m) => (
-              <button key={m} className="arche" onClick={() => void choisir(m)}>
+              <button key={m} className="arche" onPointerMove={suivre} onClick={(e) => { emitGoldDust(e.clientX, e.clientY, 60, 3); void choisir(m); }}>
                 <span className="nom">{MUSES[m].nom}</span>
                 <span className="role">{MUSES[m].role}</span>
                 <span className="btn">{MUSES[m].action}</span>
@@ -162,7 +170,7 @@ export default function Interview(p: Props) {
     const ecrit = ecran === 'attente';
     const qui = muse && muse !== 'Toutes' ? MUSES[muse].nom : '';
     return (
-      <Page doree nomFond={qui || undefined}>
+      <Page poussiere nomFond={qui || undefined}>
         <main className="contenu message" aria-live="polite">
           <h1 className="t1 grand reflet">
             {ecrit ? (qui ? `${qui} écrit tes ${pluriel}` : `Tes trois muses écrivent tes ${pluriel}`) : qui ? `${qui} relit tes réponses` : 'Tes trois muses relisent tes réponses'}
@@ -175,7 +183,7 @@ export default function Interview(p: Props) {
 
   if (ecran === 'limite') {
     return (
-      <Page doree>
+      <Page>
         <main className="contenu message">
           <h1 className="t1">Ta muse se repose jusqu'à demain</h1>
           <p className="sous-titre">Vous avez beaucoup parlé aujourd'hui. Tout ce que tu as déjà gardé est dans ton espace.</p>
@@ -188,7 +196,7 @@ export default function Interview(p: Props) {
 
   if (ecran === 'panne') {
     return (
-      <Page doree>
+      <Page>
         <main className="contenu message" role="alert">
           <h1 className="t1">Tes {pluriel} n'ont pas pu être écrits</h1>
           <p className="sous-titre">{erreur || 'Le problème vient de notre côté.'} Tes réponses sont toujours là, tu n'as rien à réécrire.</p>
@@ -200,7 +208,7 @@ export default function Interview(p: Props) {
   }
 
   return (
-    <Page doree retour={retour}>
+    <Page retour={retour}>
       <main className="contenu" style={{ paddingTop: 36, paddingBottom: 56, maxWidth: 1232 }}>
         <section className="carte interview">
           <div className="nom-fond" aria-hidden="true">{nom}</div>

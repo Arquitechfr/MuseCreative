@@ -1,10 +1,12 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useSession } from '../session';
+import { startGoldDust, stopGoldDust } from './poussiere';
 
 interface Props {
   children: ReactNode;
-  doree?: boolean;
+  /** Poussière d'or animée en fond. */
+  poussiere?: boolean;
   onglets?: boolean;
   /** Sans bouton Connexion ni Compte, pendant une saisie. */
   sansCompte?: boolean;
@@ -12,12 +14,23 @@ interface Props {
   retour?: () => void;
 }
 
-export default function Page({ children, doree, onglets, sansCompte, nomFond, retour }: Props) {
+function Poussiere() {
+  const toile = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    if (!toile.current) return;
+    startGoldDust(toile.current);
+    return stopGoldDust;
+  }, []);
+  return <canvas ref={toile} className="poussiere" aria-hidden="true" />;
+}
+
+export default function Page({ children, poussiere, onglets, sansCompte, nomFond, retour }: Props) {
   const { etat } = useSession();
   const { pathname } = useLocation();
   const liens = [['Accueil', '/mon-espace'], ['Mes posts', '/mes-posts'], ['Mes réponses', '/mes-reponses'], ...(etat?.payante ? [['Calendrier', '/calendrier'], ['Mes livres', '/mes-livres']] : [])];
   return (
-    <div className={doree ? 'page doree' : 'page'}>
+    <div className="page">
+      {poussiere && <Poussiere />}
       {nomFond && <div className="nom-fond" aria-hidden="true">{nomFond}</div>}
       <header className="entete">
         <span>{retour && <button className="retour" onClick={retour}>Retour</button>}</span>

@@ -103,7 +103,7 @@ export function PresenterLivre() {
   const aller = useNavigate();
   const f = useFiche(etat.livres[0]);
   return (
-    <Page doree sansCompte>
+    <Page sansCompte>
       <main className="contenu formulaire">
         <form className="carte saisie" onSubmit={async (e) => { e.preventDefault(); if (await f.enregistrer()) aller('/mon-espace'); }}>
           <h1 className="t1 carte-titre">Présente ton livre à ta muse</h1>
@@ -154,7 +154,7 @@ export function MesLivres() {
 
   if (params.has('bienvenue')) {
     return (
-      <Page doree sansCompte>
+      <Page sansCompte>
         <main className="contenu centre" style={{ paddingTop: 36 }}>
           <form className="carte livre" onSubmit={async (e) => { e.preventDefault(); if (await f.enregistrer()) aller('/mon-espace'); }}>
             <h1 className="t1 carte-titre">Raconte ton livre à ta muse</h1>
