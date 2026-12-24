@@ -12,6 +12,8 @@ La branche `feat/interview-des-muses` remplace tout le site. Ne pas la fusionner
 
 Les variables Firebase `VITE_*` et Brevo déjà en place ne changent pas.
 
+Si `FIREBASE_SERVICE_ACCOUNT`, `SCALEWAY_API_KEY` ou `BREVO_API_KEY` manque ou est illisible, le serveur refuse de démarrer, écrit le nom du réglage dans les journaux, et Coolify garde l'ancienne version en ligne.
+
 Vérifier aussi les règles Firestore. Le serveur est le seul à lire et écrire `comptes` et `rappels` ; le navigateur n'accède plus à Firestore. Les règles doivent donc refuser ces deux collections aux navigateurs. Le plus simple :
 
 ```

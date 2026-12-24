@@ -29,6 +29,9 @@ async function startServer() {
   app.get('/api/health', (_req, res) => void res.json({ status: 'ok' }));
 
   const firebase = ouvrirFirebase();
+  // Sans ces réglages, aucun parcours ne fonctionne. On refuse de démarrer : Coolify garde alors l'ancienne version en ligne.
+  const manquants = [!firebase && 'FIREBASE_SERVICE_ACCOUNT', !process.env.SCALEWAY_API_KEY && 'SCALEWAY_API_KEY', !process.env.BREVO_API_KEY && 'BREVO_API_KEY'].filter(Boolean);
+  if (enProduction && manquants.length) throw new Error(`réglages absents ou illisibles : ${manquants.join(', ')}`);
   if (firebase) app.post('/api/stripe', express.raw({ type: 'application/json' }), notifications(firebase.depot));
   app.use('/api', (_req, res, next) => {
     res.setHeader('Cache-Control', 'no-store');
