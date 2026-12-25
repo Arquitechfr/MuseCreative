@@ -1,6 +1,6 @@
 import { BrevoClient } from '@getbrevo/brevo';
 import { FORMATS } from '../src/commun/muses';
-import type { Format } from '../src/commun/types';
+import type { Format, Post } from '../src/commun/types';
 import { enProduction } from './depot';
 
 export const SITE = (process.env.SITE_URL || 'https://musecreative.fr').replace(/\/$/, '');
@@ -32,16 +32,18 @@ export async function envoyer(m: Message): Promise<void> {
 
 export const echapper = (t: string) => t.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-interface BlocPost { titre: string; format: Format; lignes: string[]; plans: string[] }
+type BlocPost = Pick<Post, 'titre' | 'format' | 'lignes' | 'plans' | 'angle' | 'pourquoi' | 'accroche'>;
 
 const SERIF = "'Cormorant Garamond', Georgia, 'Times New Roman', serif";
 const SANS = "'Plus Jakarta Sans', 'Helvetica Neue', Arial, sans-serif";
 
 function blocPost(p: BlocPost): string {
-  const corps = p.format === 'Texte'
+  const debut = p.accroche ? `<p style="margin:0 0 6px;font-size:13px;font-weight:600;color:#7A6035">${echapper(p.angle || '')}</p>` : '';
+  const idee = p.accroche ? `<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#5C5449">${echapper(p.pourquoi || '')}</p><p style="margin:0 0 4px;font-size:13px;font-weight:600;color:#7A6035">Une accroche possible</p><p style="margin:0 0 16px;font-family:${SERIF};font-size:23px;line-height:1.25">${echapper(p.accroche)}</p><p style="margin:0 0 6px;font-size:13px;font-weight:600;color:#7A6035">Ce que tu peux raconter</p>` : '';
+  const corps = p.format === 'Texte' && !p.accroche
     ? p.lignes.map((l) => `<p style="margin:0 0 10px;font-size:16px;line-height:1.7">${echapper(l)}</p>`).join('')
     : `<ol style="margin:0;padding-left:22px;font-size:16px;line-height:1.75">${p.lignes.map((l, i) => `<li>${echapper(l)}${p.plans[i] ? `<br><span style="font-size:14px;color:#5C5449">À filmer : ${echapper(p.plans[i])}</span>` : ''}</li>`).join('')}</ol>`;
-  return `<tr><td style="border-top:1px solid #E3D4BC;padding:22px 0 26px"><h2 style="margin:0 0 10px;font-family:${SERIF};font-weight:500;font-size:28px;line-height:1.1">${echapper(p.titre)}</h2>${corps}</td></tr>`;
+  return `<tr><td style="border-top:1px solid #E3D4BC;padding:22px 0 26px">${debut}<h2 style="margin:0 0 10px;font-family:${SERIF};font-weight:500;font-size:28px;line-height:1.1">${echapper(p.titre)}</h2>${idee}${corps}</td></tr>`;
 }
 
 interface Modele { titre: string; intro: string; posts?: BlocPost[]; suite: { titre: string; texte: string; bouton: string; lien: string }; pied: string }
@@ -59,15 +61,15 @@ ${(o.posts || []).map(blocPost).join('\n')}
 </table></td></tr></table>
 <p style="max-width:600px;margin:20px auto 0;font-size:13px;line-height:1.6;color:#4F473C">${echapper(o.pied)}</p>
 </td></tr></table></body></html>`;
-  const posts = (o.posts || []).map((p) => `${p.titre}\n${p.lignes.map((l, i) => (p.format === 'Texte' ? l : `${i + 1}. ${l}${p.plans[i] ? `\n   À filmer : ${p.plans[i]}` : ''}`)).join('\n')}`).join('\n\n');
+  const posts = (o.posts || []).map((p) => `${p.titre}\n${p.accroche ? `${p.angle}\n${p.pourquoi}\nUne accroche possible : ${p.accroche}\nCe que tu peux raconter :\n` : ''}${p.lignes.map((l, i) => (p.format === 'Texte' && !p.accroche ? l : `${i + 1}. ${l}${p.plans[i] ? `\n   À filmer : ${p.plans[i]}` : ''}`)).join('\n')}`).join('\n\n');
   const texte = [o.titre, o.intro, posts, `${o.suite.titre}\n${o.suite.texte}\n${o.suite.lien}`, o.pied].filter(Boolean).join('\n\n');
   return { html, texte };
 }
 
 const EXPLICATION: Record<Format, string> = {
-  Carrousel: 'Chaque numéro correspond à une image de ton carrousel.',
-  Reel: 'Chaque numéro correspond à un plan de ton reel.',
-  Texte: "Il ne te reste qu'à copier et publier.",
+  Carrousel: 'Chaque numéro correspond à une image. Les mots, ce sont les tiens.',
+  Reel: 'Chaque numéro correspond à un plan. Les mots, ce sont les tiens.',
+  Texte: 'Chaque numéro correspond à une partie de ton texte. Les mots, ce sont les tiens.',
 };
 
 export function emailDecouverte(format: Format, posts: BlocPost[], rappel: boolean) {
@@ -76,8 +78,8 @@ export function emailDecouverte(format: Format, posts: BlocPost[], rappel: boole
     sujet: `Tes 3 ${nom} sont là`,
     ...composer({
       titre: `Voilà tes 3 ${nom}`, intro: EXPLICATION[format], posts,
-      suite: { titre: 'Continue avec un compte gratuit', texte: "Ta muse t'interroge chaque mois et t'écrit 5 nouveaux posts.", bouton: 'Créer mon compte gratuit', lien: `${SITE}/inscription` },
-      pied: `Tu reçois cet email parce que tu as demandé tes posts sur musecreative.fr. ${rappel ? "Ton adresse sera effacée au bout d'une semaine, après un seul rappel." : "Muse n'a pas gardé ton adresse."}`,
+      suite: { titre: 'Continue avec un compte gratuit', texte: "Ta muse t'interroge chaque mois et te trouve 5 nouvelles idées.", bouton: 'Créer mon compte gratuit', lien: `${SITE}/inscription` },
+      pied: `Tu reçois cet email parce que tu as demandé tes idées sur musecreative.fr. ${rappel ? "Ton adresse sera effacée au bout d'une semaine, après un seul rappel." : "Muse n'a pas gardé ton adresse."}`,
     }),
   };
 }
@@ -87,7 +89,7 @@ export function emailRappel() {
     sujet: 'Ta muse a encore des questions',
     ...composer({
       titre: 'Ta muse a encore des questions', intro: 'Tu avais demandé un rappel, le voici. Il n\'y en aura pas d\'autre.',
-      suite: { titre: 'Continue avec un compte gratuit', texte: "Ta muse t'interroge chaque mois et t'écrit 5 nouveaux posts.", bouton: 'Créer mon compte gratuit', lien: `${SITE}/inscription` },
+      suite: { titre: 'Continue avec un compte gratuit', texte: "Ta muse t'interroge chaque mois et te trouve 5 nouvelles idées.", bouton: 'Créer mon compte gratuit', lien: `${SITE}/inscription` },
       pied: "Tu reçois cet email parce que tu as accepté un rappel sur musecreative.fr. Ton adresse vient d'être effacée.",
     }),
   };
@@ -98,19 +100,18 @@ export function emailQuestions() {
     sujet: 'Ta muse a 3 questions pour toi',
     ...composer({
       titre: 'Ta muse est revenue', intro: 'Elle a relu tes réponses et part de là.',
-      suite: { titre: 'Elle a 3 questions pour toi', texte: 'Réponds quand tu veux. Tu repars avec 5 posts.', bouton: "Commencer l'interview", lien: `${SITE}/mon-espace` },
+      suite: { titre: 'Elle a 3 questions pour toi', texte: 'Réponds quand tu veux. Tu repars avec 5 idées de posts.', bouton: "Commencer l'interview", lien: `${SITE}/mon-espace` },
       pied: "Tu reçois cet email parce que tu as demandé à être prévenue. Tu peux l'arrêter dans ton compte.",
     }),
   };
 }
 
 export function emailSemaine(periode: string, posts: BlocPost[]) {
-  const s = posts.length > 1 ? 's' : '';
   return {
-    sujet: posts.length > 1 ? `Tes ${posts.length} posts de la semaine` : 'Ton post de la semaine',
+    sujet: posts.length > 1 ? `Tes ${posts.length} idées de la semaine` : 'Ton idée de la semaine',
     ...composer({
-      titre: 'Ta semaine est prête', intro: `${periode} Il ne te reste qu'à copier et publier.`, posts,
-      suite: { titre: `Envie de changer ${s ? 'un post' : 'ce post'} ?`, texte: 'Ouvre ton calendrier pour le remplacer ou le décliner autrement.', bouton: 'Ouvrir mon calendrier', lien: `${SITE}/calendrier` },
+      titre: 'Ta semaine est prête', intro: `${periode} À toi de les raconter avec ta voix.`, posts,
+      suite: { titre: "Envie d'une autre idée ?", texte: 'Ouvre ton calendrier pour la remplacer ou la décliner autrement.', bouton: 'Ouvrir mon calendrier', lien: `${SITE}/calendrier` },
       pied: 'Tu reçois cet email parce que tu as activé la semaine prête. Tu peux la couper dans ton compte.',
     }),
   };

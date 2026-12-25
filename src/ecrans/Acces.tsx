@@ -66,7 +66,7 @@ export function Inscription() {
       <main className="contenu formulaire">
         <form className="carte saisie" onSubmit={creer} noValidate>
           <h1 className="t1 carte-titre">Crée ton compte gratuit</h1>
-          <p className="sous-titre">{essai ? "Tes 3 posts et tes réponses t'y attendent." : "Ta muse t'interroge chaque mois et t'écrit 5 posts."}</p>
+          <p className="sous-titre">{essai ? "Tes 3 idées et tes réponses t'y attendent." : "Ta muse t'interroge chaque mois et te trouve 5 idées de posts."}</p>
           <button type="button" className="btn2 plein" disabled={attente} onClick={() => void tenter(google)}>Continuer avec Google</button>
           <p className="petit">ou avec ton adresse email</p>
           <Champ id="prenom" label="Ton prénom ou ton nom de plume" value={prenom} changer={setPrenom} autoComplete="given-name" placeholder="Jesy" maxLength={60} />
@@ -95,7 +95,7 @@ export function Connexion() {
       <main className="contenu formulaire">
         <form className="carte saisie" noValidate onSubmit={(e) => { e.preventDefault(); if (!adresse || !mdp) return setErreur('Écris ton adresse et ton mot de passe.'); void tenter(() => connecter(email.trim(), mdp)); }}>
           <h1 className="t1 carte-titre">Retrouve ta muse</h1>
-          <p className="sous-titre">Tes posts et tes réponses sont dans ton espace.</p>
+          <p className="sous-titre">Tes idées et tes réponses sont dans ton espace.</p>
           <button type="button" className="btn2 plein" disabled={attente} onClick={() => void tenter(google)}>Continuer avec Google</button>
           <p className="petit">ou avec ton adresse email</p>
           <Champ id="mail" label="Ton adresse email" type="email" value={email} changer={(v) => { setEmail(v); setEnvoye(false); }} autoComplete="email" placeholder="ton@email.fr" />

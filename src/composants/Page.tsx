@@ -27,7 +27,7 @@ function Poussiere() {
 export default function Page({ children, poussiere, onglets, sansCompte, nomFond, retour }: Props) {
   const { etat } = useSession();
   const { pathname } = useLocation();
-  const liens = [['Accueil', '/mon-espace'], ['Mes posts', '/mes-posts'], ['Mes réponses', '/mes-reponses'], ...(etat?.payante ? [['Calendrier', '/calendrier'], ['Mes livres', '/mes-livres']] : [])];
+  const liens = [['Accueil', '/mon-espace'], ['Mes idées', '/mes-posts'], ['Mes réponses', '/mes-reponses'], ...(etat?.payante ? [['Calendrier', '/calendrier'], ['Mes livres', '/mes-livres']] : [])];
   return (
     <div className="page">
       {poussiere && <Poussiere />}

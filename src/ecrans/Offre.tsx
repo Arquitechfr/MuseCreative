@@ -9,18 +9,18 @@ const COMPARAISON = [
   ['Interviews', 'Une par mois', 'Quand tu veux'],
   ['Muses', 'Une par interview', 'Les trois'],
   ['Réponses gardées', '12', 'Toutes'],
-  ['Le même post, autrement', 'Non', 'Dans un autre format ou avec une autre muse'],
+  ['La même idée, autrement', 'Non', 'Dans un autre format ou avec une autre muse'],
   ['Ton livre', 'Titre et genre', "Avec ton résumé, ton synopsis et ce qu'il ne faut jamais révéler"],
   ['Plan de lancement', 'Non', 'Un calendrier construit autour de ta date de sortie'],
-  ['Semaine prête', 'Non', 'Tes posts par email chaque lundi'],
+  ['Semaine prête', 'Non', 'Tes idées par email chaque lundi'],
 ];
 const AVANTAGES = [
   'Des interviews quand tu veux, avec une muse ou les trois ensemble.',
   'Toutes tes réponses gardées, sans limite.',
-  'Chaque post décliné dans un autre format ou avec une autre muse.',
+  'Chaque idée déclinée dans un autre format ou avec une autre muse.',
   'Un calendrier construit autour de ta date de sortie.',
   "Une muse qui connaît ton résumé, ton synopsis et ce qu'il ne faut jamais révéler.",
-  'Tes posts de la semaine par email chaque lundi.',
+  'Tes idées de la semaine par email chaque lundi.',
 ];
 
 function useOffre() {

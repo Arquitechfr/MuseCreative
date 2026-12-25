@@ -1,77 +1,91 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CLES, MUSES } from '../commun/muses';
-import type { CleMuse } from '../commun/types';
+import { ANGLES, MUSES } from '../commun/muses';
+import type { Angle } from '../commun/types';
 import { Choix } from '../composants/Champs';
+import Idee, { type ContenuIdee } from '../composants/Idee';
 import Page from '../composants/Page';
 
-// Livres inventés. Chaque post ne contient que ce que dit la réponse, comme le fait Muse.
-const EXEMPLES: Record<CleMuse, { question: string; reponse: string; angle: string; post: string[] }> = {
-  Amie: {
-    question: "C'est quoi la pire décision de ton héroïne ?",
-    reponse: "Elle a écrit à son ex qu'elle l'aimait encore, et elle n'a jamais posté la lettre. Dix ans plus tard, il l'aide à déménager et il la trouve au fond d'un carton.",
-    angle: 'La lettre jamais postée',
-    post: ["Elle lui a écrit qu'elle l'aimait encore.", "Elle n'a jamais posté la lettre.", "Dix ans plus tard, il l'aide à déménager.", 'Devine ce qu\'il trouve au fond d\'un carton.'],
+// Livres inventés. Chaque idée ne s'appuie que sur la réponse affichée, comme le fait Muse.
+const REPONSE = "Elle a écrit à son ex qu'elle l'aimait encore, et elle n'a jamais posté la lettre. Dix ans plus tard, il l'aide à déménager et il la trouve au fond d'un carton.";
+const IDEES: Record<Angle, ContenuIdee & { titre: string }> = {
+  Storytelling: {
+    titre: 'La lettre jamais postée',
+    pourquoi: "On sait ce qu'il ignore. Tes lectrices attendront le moment où il l'apprend.",
+    accroche: "Elle lui a écrit qu'elle l'aimait encore. Il ne l'a jamais su.",
+    lignes: ["La lettre, et ce qu'elle osait lui avouer.", 'Le moment où elle décide de ne pas la poster.', "Dix ans plus tard, le jour où il vient l'aider à déménager.", "Le carton. Arrête-toi juste avant qu'il lise."],
   },
-  Ennemie: {
-    question: 'Ton héroïne aurait dû partir en courant. Pourquoi elle reste ?',
-    reponse: 'Ils ont hérité du même restaurant, et le premier qui part perd sa part. Elle ne le supporte pas, mais elle refuse de lui laisser la cuisine de sa grand-mère.',
-    angle: 'Le premier qui part a perdu',
-    post: ['Ils ont hérité du même restaurant.', 'Le premier qui part perd sa part.', 'Elle ne le supporte pas.', "Mais c'est la cuisine de sa grand-mère."],
+  Conversation: {
+    titre: "Tu l'aurais postée, toi ?",
+    pourquoi: "Beaucoup ont un message qu'elles n'ont jamais envoyé. Elles auront quelque chose à te répondre.",
+    accroche: 'Ton ex tombe sur la lettre que tu ne lui as jamais envoyée. Tu fais quoi ?',
+    lignes: ["Pose la situation : une lettre d'amour cachée pendant dix ans.", 'Raconte ce que ton héroïne a choisi.', 'Dis ce que tu aurais fait à sa place.', 'Demande à tes lectrices : la poster, la brûler ou la garder ?'],
   },
-  Neutre: {
-    question: "Quelle promesse ton personnage s'est-il faite avant le début de l'histoire ?",
-    reponse: "Ne plus jamais travailler avec quelqu'un qu'il aime. La dernière fois, il a perdu son équipe et son meilleur ami. Au chapitre 1, on lui présente sa nouvelle associée.",
-    angle: 'Sa seule règle',
-    post: ["Ne plus jamais travailler avec quelqu'un qu'il aime.", 'La dernière fois, il a perdu son équipe.', 'Et son meilleur ami.', 'On vient de lui présenter sa nouvelle associée.'],
+  Polémique: {
+    titre: 'Dix ans de silence, lâcheté ou courage ?',
+    pourquoi: 'Tes lectrices vont prendre parti pour lui ou pour elle, et le défendre en commentaire.',
+    accroche: "Elle lui a caché la vérité pendant dix ans. Je la défends quand même.",
+    lignes: ["Ce qu'on peut lui reprocher : elle l'aimait et n'a rien dit.", 'Ce qui l\'excuse, selon toi.', "La scène du carton : il découvre seul ce qu'elle aurait dû lui dire.", 'Laisse tes lectrices trancher.'],
   },
 };
 
+const QUESTION_SCENE = 'Ton héroïne aurait dû partir en courant. Pourquoi elle reste ?';
+const REPONSE_SCENE = 'Ils ont hérité du même restaurant, et le premier qui part perd sa part. Elle ne le supporte pas, mais elle refuse de lui laisser la cuisine de sa grand-mère.';
+const IDEES_SCENE: [Angle, string][] = [['Storytelling', 'Le premier qui part a perdu'], ['Conversation', 'Tu partagerais ta cuisine avec ton pire ennemi ?'], ['Polémique', "Elle reste par orgueil, et elle a raison"]];
+
 const ETAPES = [
-  ['Choisis ton format et ta muse', 'Carrousel, reel ou texte. Puis la Bestfriend, l\'ennemie ou la neutre : chacune a sa façon de te questionner.'],
+  ['Choisis ton format et ta muse', "Carrousel, reel ou texte. Puis la Bestfriend, l'ennemie ou la neutre : chacune a sa façon de te questionner."],
   ['Raconte ton livre', 'Trois questions, une à la fois. Si ta réponse est courte, ta muse te relance. Tu peux aussi passer une question.'],
-  ['Découvre tes idées', 'Tes réponses deviennent trois idées de posts, envoyées par email.'],
+  ['Découvre tes idées', 'Tes réponses deviennent trois idées de posts, prêtes à être développées avec ta propre voix.'],
 ];
 
 const GENERIQUE = ['Présente ton personnage principal.', 'Partage ta citation préférée.', 'Parle de ton trope préféré.', 'Montre ton inspiration pour ton univers.'];
-const DEUX = [
-  { livre: 'Deux anciens amoureux se retrouvent', idees: ['La lettre jamais postée', 'Dix ans de silence dans un carton', "Ce qu'il aurait fait s'il l'avait lue à temps"] },
-  { livre: 'Deux héritiers se détestent', idees: ['Le premier qui part a perdu', "La cuisine qu'elle ne lui laissera pas", 'Une seule clé pour deux ennemis'] },
+const DEUX: { livre: string; dit: string; idees: [Angle, string][] }[] = [
+  {
+    livre: 'Une romance au bureau',
+    dit: "Il s'est juré de ne plus jamais travailler avec quelqu'un qu'il aime. Au chapitre 1, on lui présente sa nouvelle associée.",
+    idees: [['Storytelling', 'Le jour où sa règle entre dans son bureau'], ['Conversation', 'Tomber amoureuse au travail, tu oserais ?'], ['Polémique', "Il la repousse pour la protéger, ou pour se protéger ?"]],
+  },
+  {
+    livre: 'Une romance de village',
+    dit: "Elle revient vendre la maison de sa mère. Le seul notaire du coin est l'homme qu'elle a planté devant l'autel.",
+    idees: [['Storytelling', 'Signer la vente devant son ex-fiancé'], ['Conversation', "Qui tu ne voudrais surtout pas recroiser dans ton village ?"], ['Polémique', "Partir le jour du mariage, ça se pardonne ?"]],
+  },
 ];
 
 const QUESTIONS: [string, React.ReactNode][] = [
-  ["Est-ce que l'IA écrit à ma place ?", "Elle met en forme ce que tu racontes, avec pour consigne de ne rien inventer sur ton histoire. Tu reçois une base : à toi de la garder, de la reformuler ou d'en tirer autre chose. Ton roman, lui, reste entièrement de ta main."],
+  ["Est-ce que l'IA écrit à ma place ?", "Non. Elle ne rédige pas tes publications. Elle lit tes réponses, repère ce qui mérite d'être raconté et te propose un angle, une accroche possible et des points à développer. C'est toi qui écris, avec ta voix."],
+  ['Les idées sont-elles vraiment personnalisées à mon roman ?', "Oui. Chaque idée part d'une de tes réponses, jamais d'une liste toute faite. Plus tu donnes de détails sur tes scènes et tes personnages, plus tes idées sont précises."],
+  ['Puis-je utiliser les idées pour Instagram, TikTok ou Facebook ?', "Oui. Tu choisis ton format avant l'interview : un carrousel, un reel ou un texte. Tu publies ensuite où tu veux, y compris sur Threads. Muse ne publie rien à ta place."],
   ['Est-ce que je risque de spoiler mon livre ?', "Ta muse ne connaît que ce que tu lui dis pendant l'interview. Garde tes secrets pour toi et parle-lui des émotions, des relations et des scènes que tu peux montrer."],
   ['Est-ce que mon livre doit être terminé ?', "Non. Tu peux commencer pendant l'écriture, avant la sortie, ou une fois ton livre sorti."],
   ["Est-ce que Muse marche pour d'autres genres que la romance ?", "Muse est d'abord pensée pour la romance, et certaines questions parlent d'amour. Tu peux l'essayer avec un autre genre et passer celles qui ne te parlent pas."],
-  ["C'est vraiment gratuit ?", "Oui. L'essai se fait sans compte : 3 questions, 3 idées de posts. Avec un compte gratuit, ta muse t'interroge ensuite une fois par mois et t'écrit 5 posts. Une offre payante arrivera plus tard pour celles qui veulent aller plus loin."],
-  ['Que deviennent mes réponses ?', <>Sans compte, elles servent à écrire tes posts et ne sont pas enregistrées. Avec un compte, elles sont gardées dans ton espace, où tu peux les modifier ou les supprimer. L'IA est hébergée en France. <Link to="/politique-de-confidentialite">Lire la politique de confidentialité</Link></>],
+  ["C'est vraiment gratuit ?", "Oui. L'essai se fait sans compte : 3 questions, 3 idées de posts. Avec un compte gratuit, ta muse t'interroge ensuite une fois par mois et te trouve 5 idées. Une offre payante arrivera plus tard pour celles qui veulent aller plus loin."],
+  ['Que deviennent mes réponses ?', <>Sans compte, elles servent à trouver tes idées et ne sont pas enregistrées. Avec un compte, elles sont gardées dans ton espace, où tu peux les modifier ou les supprimer. L'IA est hébergée en France. <Link to="/politique-de-confidentialite">Lire la politique de confidentialité</Link></>],
 ];
 
-function Images({ post, anime }: { post: string[]; anime?: boolean }) {
-  return <div className={anime ? 'images arrivent' : 'images'}>{post.map((l, i) => <div className="image" key={l}><p>{l}</p><span>{i + 1} / {post.length}</span></div>)}</div>;
-}
-
 function Apercu() {
-  const [muse, setMuse] = useState<CleMuse>('Amie');
-  const e = EXEMPLES[muse];
+  const [angle, setAngle] = useState<Angle>('Storytelling');
+  const idee = IDEES[angle];
   return (
     <section className="partie-accueil" aria-labelledby="apercu">
       <div className="titre-page">
         <h2 id="apercu" className="t1 section">Une réponse, une idée de post</h2>
-        <p className="sous-titre">Choisis une muse et regarde ce qu'elle fait d'une réponse.</p>
+        <p className="sous-titre">Une même réponse. Trois façons de raconter ton histoire.</p>
       </div>
-      <Choix nom="Muse" className="choix centre" valeur={muse} changer={setMuse} options={CLES.map((m) => [m, MUSES[m].nom])} />
-      <div className="carte exemple" key={muse} aria-live="polite">
+      <div className="carte exemple">
         <div className="echange">
-          <div><p className="etiquette">{MUSES[muse].nom} demande</p><p className="t2 demande">{e.question}</p></div>
-          <div><p className="etiquette">L'autrice répond</p><p className="courant">{e.reponse}</p></div>
+          <div><p className="etiquette">{MUSES.Amie.nom} demande</p><p className="t2 demande">C'est quoi la pire décision de ton héroïne ?</p></div>
+          <div><p className="etiquette">L'autrice répond</p><p className="courant">{REPONSE}</p></div>
         </div>
         <div className="trouvaille">
-          <div><p className="etiquette">L'angle trouvé</p><h3 className="t2 angle">{e.angle}</h3></div>
-          <Images post={e.post} />
+          <Choix nom="Angle" className="choix centre" valeur={angle} changer={setAngle} options={ANGLES.map((a) => [a, a])} />
+          <div className="resultat" key={angle} aria-live="polite">
+            <h3 className="t2 angle">{idee.titre}</h3>
+            <Idee format="Carrousel" idee={idee} />
+          </div>
         </div>
-        <p className="petit">Exemple inventé, au format carrousel.</p>
+        <p className="petit">Exemple inventé, pour un carrousel.</p>
       </div>
     </section>
   );
@@ -83,11 +97,10 @@ function Etapes() {
   const [etape, setEtape] = useState(0);
   const [joue, setJoue] = useState(false);
   const [lettres, setLettres] = useState(0);
-  const e = EXEMPLES.Ennemie;
 
   useEffect(() => {
     if (!zone.current || matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setLettres(e.reponse.length);
+      setLettres(REPONSE_SCENE.length);
       return;
     }
     const o = new IntersectionObserver(([x]) => {
@@ -97,7 +110,7 @@ function Etapes() {
     }, { threshold: .5 });
     o.observe(zone.current);
     return () => o.disconnect();
-  }, [e.reponse.length]);
+  }, []);
 
   useEffect(() => {
     if (!joue) return;
@@ -107,11 +120,11 @@ function Etapes() {
   }, [joue, etape]);
 
   useEffect(() => {
-    if (etape !== 1 || !joue) return setLettres(e.reponse.length);
+    if (etape !== 1 || !joue) return setLettres(REPONSE_SCENE.length);
     setLettres(0);
-    const t = setInterval(() => setLettres((n) => Math.min(n + 2, e.reponse.length)), 45);
+    const t = setInterval(() => setLettres((n) => Math.min(n + 2, REPONSE_SCENE.length)), 45);
     return () => clearInterval(t);
-  }, [etape, joue, e.reponse.length]);
+  }, [etape, joue]);
 
   return (
     <section className="partie-accueil" aria-labelledby="etapes">
@@ -138,11 +151,11 @@ function Etapes() {
           )}
           {etape === 1 && (
             <div className="plan-scene" key="1">
-              <p className="t2 demande au-centre">{e.question}</p>
-              <p className="fausse-zone">{e.reponse.slice(0, lettres)}{lettres < e.reponse.length && <span className="curseur" />}</p>
+              <p className="t2 demande au-centre">{QUESTION_SCENE}</p>
+              <p className="fausse-zone">{REPONSE_SCENE.slice(0, lettres)}{lettres < REPONSE_SCENE.length && <span className="curseur" />}</p>
             </div>
           )}
-          {etape === 2 && <div className="plan-scene" key="2"><p className="t2 angle au-centre">{e.angle}</p><Images post={e.post} anime /></div>}
+          {etape === 2 && <div className="plan-scene arrivent" key="2">{IDEES_SCENE.map(([a, t]) => <div className="trouvee" key={t}><span className="etiquette">{a}</span><span className="t2">{t}</span></div>)}</div>}
         </div>
       </div>
     </section>
@@ -157,7 +170,7 @@ export default function Presentation({ commencer }: { commencer: () => void }) {
         <section className="bienvenue">
           <p className="accroche">Ton prochain post se cache peut-être déjà dans ton roman.</p>
           <h1 className="t1 accueil">Invoque ta muse</h1>
-          <p className="promesse">Réponds à quelques questions sur ton livre et découvre des idées de contenus personnalisées pour parler de ton histoire sur les réseaux sociaux.</p>
+          <p className="promesse">Réponds à quelques questions sur ton roman et découvre des idées de publications personnalisées pour tes réseaux sociaux.</p>
           {bouton}
           <p className="petit">Gratuit et sans inscription.</p>
         </section>
@@ -171,15 +184,21 @@ export default function Presentation({ commencer }: { commencer: () => void }) {
             <p className="sous-titre">Tu n'as pas écrit un roman comme les autres. Alors pourquoi ta communication devrait-elle ressembler à celle de tout le monde ?</p>
           </div>
           <div className="carte comparer">
-            <p className="courant">Imagine deux autrices de romance contemporaine.</p>
             <div className="generique">
-              <h3 className="t2">Un générateur classique leur propose la même chose</h3>
+              <h3 className="t2">Deux autrices de romance contemporaine demandent des idées à un générateur classique</h3>
+              <p className="courant">Il ne connaît que leur genre. Elles reçoivent toutes les deux la même liste.</p>
               <ul>{GENERIQUE.map((g) => <li key={g}>{g}</li>)}</ul>
             </div>
             <div className="avec-muse">
-              <h3 className="t2">Avec Muse, chacune repart avec les siennes</h3>
+              <h3 className="t2">Avec Muse, elles racontent leur livre. Plus rien ne se ressemble.</h3>
               <div className="deux">
-                {DEUX.map((d) => <div className="livre-exemple" key={d.livre}><p className="etiquette">{d.livre}</p><ul>{d.idees.map((i) => <li key={i}>{i}</li>)}</ul></div>)}
+                {DEUX.map((d) => (
+                  <div className="livre-exemple" key={d.livre}>
+                    <h4 className="t2">{d.livre}</h4>
+                    <div><p className="etiquette">Ce qu'elle a répondu</p><p className="courant">{d.dit}</p></div>
+                    <ul aria-label="Ses idées">{d.idees.map(([a, t]) => <li key={t}><span className="etiquette">{a}</span>{t}</li>)}</ul>
+                  </div>
+                ))}
               </div>
             </div>
           </div>

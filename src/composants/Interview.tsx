@@ -140,7 +140,7 @@ export default function Interview(p: Props) {
         <main className="contenu centre">
           <div className="titre-page">
             <h1 className="t1 grand">Qui t'interroge ?</h1>
-            <p className="sous-titre">Elle écrira tes {p.nombre} {pluriel}.</p>
+            <p className="sous-titre">Elle te trouvera {p.nombre} {pluriel}.</p>
           </div>
           {erreur && <p className="erreur" role="alert">{erreur}</p>}
           <div className="arches">
@@ -173,7 +173,7 @@ export default function Interview(p: Props) {
       <Page poussiere nomFond={qui || undefined}>
         <main className="contenu message" aria-live="polite">
           <h1 className="t1 grand reflet">
-            {ecrit ? (qui ? `${qui} écrit tes ${pluriel}` : `Tes trois muses écrivent tes ${pluriel}`) : qui ? `${qui} relit tes réponses` : 'Tes trois muses relisent tes réponses'}
+            {ecrit ? (qui ? `${qui} cherche tes ${pluriel}` : `Tes trois muses cherchent tes ${pluriel}`) : qui ? `${qui} relit tes réponses` : 'Tes trois muses relisent tes réponses'}
           </h1>
           <p className="sous-titre">Encore quelques secondes.</p>
         </main>
@@ -187,7 +187,7 @@ export default function Interview(p: Props) {
         <main className="contenu message">
           <h1 className="t1">Ta muse se repose jusqu'à demain</h1>
           <p className="sous-titre">Vous avez beaucoup parlé aujourd'hui. Tout ce que tu as déjà gardé est dans ton espace.</p>
-          {p.versPosts && <button className="btn moyen" onClick={p.versPosts}>Voir mes posts</button>}
+          {p.versPosts && <button className="btn moyen" onClick={p.versPosts}>Voir mes idées</button>}
           {reponses.some(Boolean) && <button className="lien" onClick={() => aller('question', 0)}>Relire mes réponses</button>}
         </main>
       </Page>
@@ -198,7 +198,7 @@ export default function Interview(p: Props) {
     return (
       <Page>
         <main className="contenu message" role="alert">
-          <h1 className="t1">Tes {pluriel} n'ont pas pu être écrits</h1>
+          <h1 className="t1">Tes {pluriel} n'ont pas pu être préparées</h1>
           <p className="sous-titre">{erreur || 'Le problème vient de notre côté.'} Tes réponses sont toujours là, tu n'as rien à réécrire.</p>
           <button className="btn moyen" onClick={() => void ecrire()}>Réessayer</button>
           <button className="lien" onClick={() => aller('question', 0)}>Relire mes réponses</button>
@@ -220,7 +220,7 @@ export default function Interview(p: Props) {
           {ecran === 'question' ? (
             <>
               <h1 className="question">{q.question}</h1>
-              <p className="sous-titre" style={{ fontSize: 17 }}>Plus ta réponse est détaillée, meilleurs seront tes posts.</p>
+              <p className="sous-titre" style={{ fontSize: 17 }}>Plus ta réponse est détaillée, plus tes idées seront personnelles.</p>
               <textarea key={`q${n}`} className="zone reponse" aria-label="Ta réponse" rows={5} maxLength={3000} placeholder="Écris comme tu parlerais à une amie." value={reponses[n]} onChange={(e) => { setReponses(remplacer(reponses, e.target.value)); setErreur(''); }} />
               {erreur && <p className="erreur" role="alert">{erreur}</p>}
               <button className="btn plein" onClick={valider}>{n < 2 ? 'Question suivante' : 'Terminer'}</button>

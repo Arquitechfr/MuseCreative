@@ -3,6 +3,8 @@ export type CleMuse = 'Amie' | 'Ennemie' | 'Neutre';
 export type ChoixMuse = CleMuse | 'Toutes';
 export type Format = 'Carrousel' | 'Reel' | 'Texte';
 
+export type Angle = 'Storytelling' | 'Conversation' | 'Polémique';
+
 export interface QuestionPosee {
   muse: CleMuse;
   question: string;
@@ -46,6 +48,11 @@ export interface Post {
   date: number;
   ordre: number;
   titre: string;
+  /** Absents des tout premiers posts, qui étaient rédigés en entier. */
+  angle?: Angle;
+  pourquoi?: string;
+  accroche?: string;
+  /** Ce que l'autrice peut raconter, en 4 points. */
   lignes: string[];
   /** Ce qu'il faut filmer, pour un reel. */
   plans: string[];

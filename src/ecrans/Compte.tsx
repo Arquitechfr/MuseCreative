@@ -7,7 +7,7 @@ import Page from '../composants/Page';
 import { useEspace } from '../session';
 import { Bases, useFiche } from './Livres';
 
-const RAISONS = ["J'ai eu ce qu'il me fallait", 'Les posts ne me ressemblent pas', "Je n'ai pas le temps", 'Autre chose'];
+const RAISONS = ["J'ai eu ce qu'il me fallait", 'Les idées ne me parlent pas', "Je n'ai pas le temps", 'Autre chose'];
 
 function MonLivre() {
   const { etat } = useEspace();
@@ -59,12 +59,12 @@ export function Compte() {
         <section className="partie">
           <h2 className="t2">Tes emails</h2>
           {etat.payante
-            ? <label className="case"><input type="checkbox" checked={etat.semaine} onChange={(e) => regler({ semaine: e.target.checked })} /><span><strong style={{ fontWeight: 600 }}>La semaine prête.</strong> Chaque lundi, reçois les posts prévus dans ton calendrier pour la semaine.</span></label>
+            ? <label className="case"><input type="checkbox" checked={etat.semaine} onChange={(e) => regler({ semaine: e.target.checked })} /><span><strong style={{ fontWeight: 600 }}>La semaine prête.</strong> Chaque lundi, reçois les idées prévues dans ton calendrier pour la semaine.</span></label>
             : <label className="case"><input type="checkbox" checked={etat.prevenir} onChange={(e) => regler({ prevenir: e.target.checked })} /><span>Préviens-moi quand ma muse a de nouvelles questions, une fois par mois.</span></label>}
         </section>
         <section className="partie" style={{ gap: 10 }}>
           <h2 className="t2">Ton offre</h2>
-          {!etat.payante ? <><p className="courant">Tu as un compte gratuit : une interview et 5 posts par mois.</p><Link className="lien" to="/offre">Voir l'offre payante</Link></>
+          {!etat.payante ? <><p className="courant">Tu as un compte gratuit : une interview et 5 idées par mois.</p><Link className="lien" to="/offre">Voir l'offre payante</Link></>
             : !etat.stripe ? <p className="courant">Tu testes l'offre payante, sans rien payer.</p> : (
               <>
                 <p className="courant">{etat.finLe ? `Ton offre s'arrête le ${jourMois(etat.finLe)}. D'ici là, rien ne change.` : "Tu es à l'offre payante. Tes factures et ta carte sont chez Stripe."}</p>
@@ -76,7 +76,7 @@ export function Compte() {
           <h2 className="t2">Partir</h2>
           {etat.abonnement && !etat.finLe && (
             <>
-              <p className="courant">Si tu reviens au gratuit, tes posts et tes réponses restent là. Ta muse ne relira plus que 12 réponses, celles que tu choisis.</p>
+              <p className="courant">Si tu reviens au gratuit, tes idées et tes réponses restent là. Ta muse ne relira plus que 12 réponses, celles que tu choisis.</p>
               {arret ? (
                 <div className="actions">
                   <p className="courant">Tu gardes l'offre payante jusqu'à la fin de la période déjà payée.</p>
@@ -87,7 +87,7 @@ export function Compte() {
             </>
           )}
           <button className="lien" onClick={() => void sortir().then(() => aller('/'))}>Me déconnecter</button>
-          <p className="courant">Si tu supprimes ton compte, tes posts et tes réponses sont supprimés pour de bon.</p>
+          <p className="courant">Si tu supprimes ton compte, tes idées et tes réponses sont supprimées pour de bon.</p>
           <Link className="lien rouge" to="/partir">Supprimer mon compte</Link>
         </section>
       </main>
@@ -124,7 +124,7 @@ export function Depart() {
             {RAISONS.map((r) => <label key={r}><input type="radio" name="raison" checked={raison === r} onChange={() => setRaison(r)} />{r}</label>)}
           </fieldset>
           <textarea className="zone" aria-label="Tu veux préciser" placeholder="Tu veux préciser ?" rows={3} maxLength={1500} value={precision} onChange={(e) => setPrecision(e.target.value)} />
-          <p className="courant au-centre">Tes {etat.posts.length} posts et tes {etat.reponses.length} réponses seront effacés tout de suite{etat.abonnement ? ', et ton abonnement sera arrêté' : ''}. On ne pourra pas les récupérer.</p>
+          <p className="courant au-centre">Tes {etat.posts.length} idées et tes {etat.reponses.length} réponses seront effacées tout de suite{etat.abonnement ? ', et ton abonnement sera arrêté' : ''}. On ne pourra pas les récupérer.</p>
           {erreur && <p className="erreur" role="alert">{erreur}</p>}
           <div className="rangee">
             <button className="btn2" onClick={() => aller('/mon-espace')}>Rester</button>
@@ -141,7 +141,7 @@ export function AuRevoir() {
     <Page sansCompte>
       <main className="contenu message">
         <h1 className="t1">Ton compte est supprimé</h1>
-        <p className="sous-titre">Tes posts et tes réponses aussi. Bonne route à ton livre.</p>
+        <p className="sous-titre">Tes idées et tes réponses aussi. Bonne route à ton livre.</p>
         <Link className="lien" to="/">Revenir à l'accueil</Link>
       </main>
     </Page>

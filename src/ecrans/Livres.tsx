@@ -93,7 +93,7 @@ function Complete({ f }: { f: Fiche }) {
       <Champ id="sortie" label="Sa date de sortie, même approximative" type="date" court value={f.l.sortie} changer={(sortie) => f.changer({ sortie })} />
       <Zone id="resume" label="Son résumé" aide="Celui de ta quatrième de couverture, par exemple." placeholder="Colle ton résumé ici." max={4000} value={f.l.resume} changer={(resume) => f.changer({ resume })} />
       <Synopsis id={f.l.id} />
-      <Zone id="secret" label="Ce qu'il ne faut jamais révéler" aide="Ta muse évitera ces sujets dans tous tes posts." placeholder="La mort du frère, la fin du tome 1." max={2000} value={f.l.secret} changer={(secret) => f.changer({ secret })} />
+      <Zone id="secret" label="Ce qu'il ne faut jamais révéler" aide="Ta muse évitera ces sujets dans toutes tes idées." placeholder="La mort du frère, la fin du tome 1." max={2000} value={f.l.secret} changer={(secret) => f.changer({ secret })} />
     </>
   );
 }
@@ -137,7 +137,7 @@ function CarteLivre({ livre }: { livre: Livre }) {
       {(f.erreur || erreur) && <p className="erreur" role="alert">{f.erreur || erreur}</p>}
       <button className="btn plein">{f.garde ? 'Enregistré' : 'Enregistrer'}</button>
       {etat.livres.length > 1 && (sur
-        ? <div className="actions"><p className="petit">Ses posts et ses réponses resteront dans ton espace.</p><button type="button" className="lien rouge" onClick={() => void retirer()}>Retirer pour de bon</button><button type="button" className="lien" onClick={() => setSur(false)}>Le garder</button></div>
+        ? <div className="actions"><p className="petit">Ses idées et ses réponses resteront dans ton espace.</p><button type="button" className="lien rouge" onClick={() => void retirer()}>Retirer pour de bon</button><button type="button" className="lien" onClick={() => setSur(false)}>Le garder</button></div>
         : <button type="button" className="lien rouge" onClick={() => setSur(true)}>Retirer ce livre</button>)}
     </form>
   );
@@ -158,7 +158,7 @@ export function MesLivres() {
         <main className="contenu centre" style={{ paddingTop: 36 }}>
           <form className="carte livre" onSubmit={async (e) => { e.preventDefault(); if (await f.enregistrer()) aller('/mon-espace'); }}>
             <h1 className="t1 carte-titre">Raconte ton livre à ta muse</h1>
-            <p className="sous-titre">Plus elle en sait, plus tes posts te ressemblent. Rien n'est obligatoire.</p>
+            <p className="sous-titre">Plus elle en sait, plus tes idées sont précises. Rien n'est obligatoire.</p>
             <Complete f={f} />
             {f.erreur && <p className="erreur" role="alert">{f.erreur}</p>}
             <button className="btn plein" style={{ marginTop: 6 }}>Entrer dans mon espace</button>

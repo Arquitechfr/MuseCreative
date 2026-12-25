@@ -38,7 +38,7 @@ export function Mentions() {
       <section>
         <h2 className="t2">Propriété intellectuelle</h2>
         <p>Les textes, la structure et le design de Muse Créative appartiennent à Moonheaven Lab, sauf mention contraire. Ils ne peuvent pas être reproduits sans autorisation.</p>
-        <p>Tes réponses et ton livre restent à toi. Les posts écrits à partir de tes réponses sont faits pour que tu les publies, sans nous demander la permission.</p>
+        <p>Tes réponses et ton livre restent à toi. Les idées trouvées à partir de tes réponses sont à toi aussi : utilise-les comme tu veux, sans nous demander la permission.</p>
       </section>
     </Texte>
   );
@@ -46,7 +46,7 @@ export function Mentions() {
 
 export function Confidentialite() {
   return (
-    <Texte titre="Politique de confidentialité" date="23 décembre 2026">
+    <Texte titre="Politique de confidentialité" date="25 décembre 2026">
       <section>
         <h2 className="t2">Qui sommes-nous</h2>
         <p>Muse Créative est édité par Moonheaven Lab. Pour toute question sur tes données, écris à {contact}.</p>
@@ -54,9 +54,9 @@ export function Confidentialite() {
       <section>
         <h2 className="t2">Si tu essaies sans compte</h2>
         <ul>
-          <li>Tes trois réponses sont envoyées à notre IA pour écrire tes posts. Nous ne les enregistrons pas.</li>
-          <li>Ton adresse email sert à t'envoyer tes posts. Si tu acceptes le rappel, nous la gardons une semaine, puis nous l'effaçons. Sinon, nous ne la gardons pas.</li>
-          <li>Si tu crées un compte juste après, tes réponses et tes posts y sont ajoutés.</li>
+          <li>Tes trois réponses sont envoyées à notre IA pour trouver tes idées de posts. Nous ne les enregistrons pas.</li>
+          <li>Ton adresse email sert à t'envoyer tes idées. Si tu acceptes le rappel, nous la gardons une semaine, puis nous l'effaçons. Sinon, nous ne la gardons pas.</li>
+          <li>Si tu crées un compte juste après, tes réponses et tes idées y sont ajoutées.</li>
         </ul>
       </section>
       <section>
@@ -65,7 +65,7 @@ export function Confidentialite() {
         <ul>
           <li>ton prénom ou ton nom de plume, et ton adresse email ;</li>
           <li>ce que tu dis de ton livre, et le texte de ton synopsis si tu en ajoutes un ;</li>
-          <li>tes réponses et tes posts ;</li>
+          <li>tes réponses et tes idées de posts ;</li>
           <li>tes choix d'emails, et l'état de ton offre.</li>
         </ul>
         <p>Ces informations servent à faire fonctionner ton espace et à éviter que ta muse se répète. Tu peux les modifier, et les supprimer avec ton compte.</p>
@@ -86,7 +86,7 @@ export function Confidentialite() {
       </section>
       <section>
         <h2 className="t2">Combien de temps</h2>
-        <p>Ton espace est gardé tant que ton compte existe. Quand tu le supprimes, tes réponses, tes posts et tes livres sont effacés tout de suite. Les factures sont conservées le temps imposé par la loi.</p>
+        <p>Ton espace est gardé tant que ton compte existe. Quand tu le supprimes, tes réponses, tes idées et tes livres sont effacés tout de suite. Les factures sont conservées le temps imposé par la loi.</p>
       </section>
       <section>
         <h2 className="t2">Tes droits</h2>

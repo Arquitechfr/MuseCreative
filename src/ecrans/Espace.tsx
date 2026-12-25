@@ -15,10 +15,10 @@ export function Accueil() {
   const actuel = etat.livres.find((l) => l.id === livre) || etat.livres[0];
   const jours = Math.round((dateSortie(actuel.sortie) - aujourdhui()) / JOUR);
   const phrase = etat.payante
-    ? jours > 0 ? `Ton livre sort dans ${jours}\u00a0jour${jours > 1 ? 's' : ''}.` : 'Une idée, une scène, cinq minutes\u00a0: elle est là quand tu veux.'
-    : etat.prochaine ? 'Tes 5 nouveaux posts sont dans «\u00a0Mes posts\u00a0».'
-      : etat.posts.some((p) => p.essai) && etat.posts.every((p) => p.essai) ? 'Tes 3 premiers posts sont dans «\u00a0Mes posts\u00a0».'
-        : etat.posts.length ? 'Tes posts sont dans «\u00a0Mes posts\u00a0».' : "Ta première interview t'attend.";
+    ? jours > 0 ? `Ton livre sort dans ${jours}\u00a0jour${jours > 1 ? 's' : ''}.` : 'Une idée, une scène à raconter\u00a0: elle est là quand tu veux.'
+    : etat.prochaine ? 'Tes 5 nouvelles idées sont dans «\u00a0Mes idées\u00a0».'
+      : etat.posts.some((p) => p.essai) && etat.posts.every((p) => p.essai) ? 'Tes 3 premières idées sont dans «\u00a0Mes idées\u00a0».'
+        : etat.posts.length ? 'Tes idées sont dans «\u00a0Mes idées\u00a0».' : "Ta première interview t'attend.";
   return (
     <Page onglets>
       <main className="contenu">
@@ -42,7 +42,7 @@ export function Accueil() {
                 <Choix nom="Livre" className="choix centre" valeur={actuel.id} changer={setLivre} options={etat.livres.map((l, i) => [l.id, l.titre || `Livre ${i + 1}`])} />
               </>
             ) : (
-              <p className="courant">{etat.reponses.length ? 'Elle a relu tes réponses et part de là. ' : 'Réponds-lui comme tu parlerais à une amie. '}Tu repars avec 5{'\u00a0'}posts.</p>
+              <p className="courant">{etat.reponses.length ? 'Elle a relu tes réponses et part de là. ' : 'Réponds-lui comme tu parlerais à une amie. '}Tu repars avec 5{'\u00a0'}idées de posts.</p>
             )}
             <button className="btn moyen" onClick={() => aller('/interview?livre=' + actuel.id)}>Commencer l'interview</button>
             {!etat.payante && <p className="petit">Une interview par mois avec le compte gratuit.</p>}
@@ -65,7 +65,7 @@ export function MonInterview() {
         <main className="contenu message">
           <h1 className="t1">Ta muse se repose jusqu'à demain</h1>
           <p className="sous-titre">Tu as déjà répondu à 20 questions aujourd'hui. Tout est gardé.</p>
-          <button className="btn moyen" onClick={() => aller('/mes-posts')}>Voir mes posts</button>
+          <button className="btn moyen" onClick={() => aller('/mes-posts')}>Voir mes idées</button>
         </main>
       </Page>
     );

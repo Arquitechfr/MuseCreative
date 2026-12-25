@@ -78,7 +78,7 @@ test('l’appel à l’IA : consignes, secret, reprise après une réponse incom
   process.env.SCALEWAY_API_KEY = 'essai';
   t.after(() => delete process.env.SCALEWAY_API_KEY);
   const demandes: any[] = [];
-  const bon = { titre: 'Il ment', lignes: ['Un \u2014 deux', 'b', 'c', 'd'], plans: [], moment: 1, reponse: 9 };
+  const bon = { titre: 'Il ment', angle: 'Polémique', pourquoi: 'p', accroche: 'a \u2014 b', lignes: ['Un \u2014 deux', 'b', 'c', 'd'], plans: [], moment: 1, reponse: 9 };
   const reponses = [[bon], [bon, bon, bon]];
   t.mock.method(globalThis, 'fetch', async (_u: string, o: any) => {
     demandes.push(JSON.parse(o.body));
@@ -88,6 +88,8 @@ test('l’appel à l’IA : consignes, secret, reprise après une réponse incom
   const posts = await ecrirePosts({ nombre: 3, format: 'Carrousel', reponses: r, livre: { secret: 'la fin' } });
   assert.equal(demandes.length, 2);
   assert.equal(posts[0].lignes[0], 'Un, deux');
+  assert.deepEqual([posts[0].angle, posts[0].accroche], ['Polémique', 'a, b']);
+  assert.match(demandes[0].messages[0].content, /Tu ne rédiges jamais la publication/);
   assert.equal(posts[0].reponse, 2, 'un numéro inconnu est ramené à une vraie réponse');
   assert.equal(demandes[0].reasoning_effort, 'none');
   assert.match(demandes[0].messages[1].content, /JAMAIS RÉVÉLER.*la fin/);

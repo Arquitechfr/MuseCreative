@@ -57,7 +57,7 @@ export function creerApi(firebase: { depot: Depot; auth: Auth } | null): express
     const format = lireFormat(req.body?.format), reponses = lireReponses(req.body?.reponses);
     if (!iaDisponible()) throw new Error('SCALEWAY_API_KEY manquante');
     if (!autorise(`ip:${empreinte(req.ip || '')}`, 6, JOUR) || !autorise('decouverte', Number(process.env.DECOUVERTES_PAR_JOUR) || 300, JOUR)) {
-      throw new Refus(429, 'limite', 'Ta muse a beaucoup écrit aujourd\'hui. Reviens demain, ou crée ton compte gratuit.');
+      throw new Refus(429, 'limite', 'Ta muse a beaucoup travaillé aujourd\'hui. Reviens demain, ou crée ton compte gratuit.');
     }
     const posts = await ecrirePosts({ nombre: 3, format, reponses, livre: {} });
     return { jeton: signer({ format, reponses, posts } satisfies Essai) };
@@ -67,9 +67,9 @@ export function creerApi(firebase: { depot: Depot; auth: Auth } | null): express
     const email = texte(req.body?.email, 254).toLowerCase(), rappel = req.body?.rappel === true;
     if (!emailValide(email)) throw new Refus(400, 'email', 'Cette adresse est incomplète. Exemple : ton@email.fr');
     const essai = ouvrirJeton<Essai>(req.body?.jeton, 6 * 3600000);
-    if (!essai) throw new Refus(400, 'expire', 'Ton interview a expiré. Recommence-la, ça prend cinq minutes.');
+    if (!essai) throw new Refus(400, 'expire', 'Ton interview a expiré. Recommence-la pour recevoir tes idées.');
     if (!emailDisponible()) throw new Error('BREVO_API_KEY manquante');
-    if (!autorise(`email:${empreinte(email)}`, 3, JOUR) || !autorise(`envoi:${empreinte(req.ip || '')}`, 8, JOUR)) throw new Refus(429, 'limite', 'Tes posts ont déjà été envoyés. Regarde aussi dans tes indésirables.');
+    if (!autorise(`email:${empreinte(email)}`, 3, JOUR) || !autorise(`envoi:${empreinte(req.ip || '')}`, 8, JOUR)) throw new Refus(429, 'limite', 'Tes idées ont déjà été envoyées. Regarde aussi dans tes indésirables.');
     const garde = rappel && !!firebase;
     await envoyer({ a: email, ...emailDecouverte(essai.format, essai.posts.map((p) => ({ ...p, format: essai.format })), garde) });
     if (garde) await firebase!.depot.ecrire(`rappels/${empreinte(email)}`, { email, quand: Date.now() + 7 * JOUR });
@@ -130,7 +130,7 @@ export function creerApi(firebase: { depot: Depot; auth: Auth } | null): express
     await Promise.all(ecrits.map((p, i) => {
       const r = reponses[p.reponse] || reponses[0];
       const post: Post = {
-        ...commun, id: randomUUID(), interview: String(commun.date), ordre: i, titre: p.titre, lignes: p.lignes, plans: p.plans, moment: p.moment,
+        ...commun, id: randomUUID(), interview: String(commun.date), ordre: i, titre: p.titre, angle: p.angle, pourquoi: p.pourquoi, accroche: p.accroche, lignes: p.lignes, plans: p.plans, moment: p.moment,
         muse: r.muse, reponse: r.id, source: r.texte, publie: false,
       };
       return depot.ecrire(`${cheminCompte(uid)}/posts/${post.id}`, post);
@@ -282,7 +282,7 @@ export function creerApi(firebase: { depot: Depot; auth: Auth } | null): express
     const format = lireFormat(req.body?.format), muse = req.body?.muse as CleMuse;
     if (!CLES.includes(muse)) throw new Refus(400, 'muse', 'Choisis une muse.');
     const posts = await listerPosts(depot, moi.uid), p = posts.find((x) => x.id === req.params.id);
-    if (!p) throw new Refus(404, 'absent', "Ce post n'existe plus.");
+    if (!p) throw new Refus(404, 'absent', "Cette idée n'existe plus.");
     const deja = posts.find((x) => x.interview === p.interview && x.titre === p.titre && x.format === format && x.muse === muse);
     if (deja) return { existe: deja.id };
     if (!iaDisponible()) throw new Error('SCALEWAY_API_KEY manquante');
@@ -290,8 +290,8 @@ export function creerApi(firebase: { depot: Depot; auth: Auth } | null): express
       throw e instanceof Refus && e.code === 'limite' ? new Refus(429, 'limite', "Ta muse se repose jusqu'à demain.") : e;
     });
     const r = (await listerReponses(depot, moi.uid)).find((x) => x.id === p.reponse);
-    const e = await declinerPost({ titre: p.titre, lignes: p.lignes, source: r?.texte || p.source, question: r?.question || '', format, muse, livre: await contexte(depot, moi.uid, compte, p.livre, true) });
-    const nouveau: Post = { ...p, id: randomUUID(), ordre: p.ordre + 0.01 * (1 + posts.filter((x) => x.interview === p.interview && x.titre === p.titre).length), format, muse, lignes: e.lignes, plans: e.plans, publie: false };
+    const e = await declinerPost({ titre: p.titre, angle: p.angle, accroche: p.accroche, lignes: p.lignes, source: r?.texte || p.source, question: r?.question || '', format, muse, livre: await contexte(depot, moi.uid, compte, p.livre, true) });
+    const nouveau: Post = { ...p, id: randomUUID(), ordre: p.ordre + 0.01 * (1 + posts.filter((x) => x.interview === p.interview && x.titre === p.titre).length), format, muse, angle: p.angle || e.angle, pourquoi: e.pourquoi, accroche: e.accroche, lignes: e.lignes, plans: e.plans, publie: false };
     await depot.ecrire(`${cheminCompte(moi.uid)}/posts/${nouveau.id}`, nouveau);
     return { cree: nouveau.id };
   }));
