@@ -6,6 +6,7 @@ import type { Format } from '../commun/types';
 import Interview from '../composants/Interview';
 import Page from '../composants/Page';
 import { essaiGarde } from '../session';
+import Presentation from './Presentation';
 
 /** Une interview, trois posts, sans compte. Rien n'est affiché avant l'email. */
 export default function Decouverte() {
@@ -17,18 +18,7 @@ export default function Decouverte() {
   const [erreur, setErreur] = useState('');
   const [attente, setAttente] = useState(false);
 
-  if (!commence) {
-    return (
-      <Page poussiere>
-        <main className="contenu bienvenue">
-          <h1 className="t1 accueil">Invoque ta muse</h1>
-          <p className="promesse">Muse Créative t'interviewe sur ton livre et transforme tes réponses en idées de posts pour tes réseaux sociaux.</p>
-          <button className="btn moyen" style={{ maxWidth: 340 }} onClick={() => { setCommence(true); window.scrollTo(0, 0); }}>Commencer mon interview</button>
-          <p className="petit">Gratuit et sans inscription.</p>
-        </main>
-      </Page>
-    );
-  }
+  if (!commence) return <Presentation commencer={() => { setCommence(true); window.scrollTo(0, 0); }} />;
 
   if (!essai) {
     return (
