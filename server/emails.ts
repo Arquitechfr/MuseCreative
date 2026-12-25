@@ -67,9 +67,9 @@ ${(o.posts || []).map(blocPost).join('\n')}
 }
 
 const EXPLICATION: Record<Format, string> = {
-  Carrousel: 'Chaque numéro correspond à une image. Les mots, ce sont les tiens.',
-  Reel: 'Chaque numéro correspond à un plan. Les mots, ce sont les tiens.',
-  Texte: 'Chaque numéro correspond à une partie de ton texte. Les mots, ce sont les tiens.',
+  Carrousel: 'Chaque numéro correspond à une image, que tu racontes avec tes mots.',
+  Reel: 'Chaque numéro correspond à un plan, que tu racontes avec tes mots.',
+  Texte: 'Chaque numéro correspond à une partie de ton texte, que tu écris avec tes mots.',
 };
 
 export function emailDecouverte(format: Format, posts: BlocPost[], rappel: boolean) {

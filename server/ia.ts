@@ -1,4 +1,5 @@
 import { ANGLES, CLES, FORMATS, MOMENTS, MUSES, PLANS, questionsPretes } from '../src/commun/muses';
+import { genreDe } from '../src/commun/questions';
 import type { Angle, ChoixMuse, CleMuse, Format, QuestionPosee, ReponseDonnee } from '../src/commun/types';
 import { enProduction } from './depot';
 
@@ -14,7 +15,8 @@ const TONS: Record<CleMuse, string> = {
 const STYLE = `Style, sans exception :
 - Français naturel, tutoiement. Phrases courtes, concrètes.
 - Pas d'emoji, pas de hashtag, pas de lien, pas de tiret long.
-- Interdits : les slogans creux, « plongez », « découvrez », « et si », « une histoire de », « entre X et Y », « pas X, mais Y », les séries de trois adjectifs, les superlatifs.`;
+- Interdits : les slogans creux, « plongez », « découvrez », « et si », « une histoire de », « entre X et Y », « pas X, mais Y », les séries de trois adjectifs, les superlatifs.
+- N'écris pas deux petites phrases sèches côte à côte pour faire de l'effet (« Elles racontent leur livre. Plus rien ne se ressemble. ») : relie-les en une seule.`;
 
 export interface PostEcrit {
   titre: string;
@@ -193,7 +195,7 @@ export async function declinerPost(o: { titre: string; angle?: Angle; accroche?:
 
 /** Trois questions et leur réserve. Sans réponse à relire, ou si l'IA échoue, la muse pioche dans ses questions toutes prêtes. */
 export async function preparerQuestions(o: { muse: ChoixMuse; livre: ContexteLivre; reponses: ReponseDonnee[]; dejaPosees: string[] }): Promise<QuestionPosee[]> {
-  const secours = () => questionsPretes(o.muse, o.dejaPosees);
+  const secours = () => questionsPretes(o.muse, genreDe(o.livre.genre), o.dejaPosees);
   if (!process.env.SCALEWAY_API_KEY || (!o.reponses.length && !o.livre.resume && !o.livre.synopsis)) return secours();
   const muses: CleMuse[] = o.muse === 'Toutes' ? [...CLES, ...CLES] : Array<CleMuse>(6).fill(o.muse);
   const schema = {

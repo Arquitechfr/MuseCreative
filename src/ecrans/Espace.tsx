@@ -83,12 +83,6 @@ export function MonInterview() {
       }}
       sortir={() => aller('/mon-espace')}
       versPosts={() => aller('/mes-posts')}
-      autourDuFormat={(bloc) => (
-        <main className="contenu format" style={{ paddingTop: 72, gap: 34 }}>
-          <h1 className="t1 grand au-centre">Tu veux publier quoi ?</h1>
-          {bloc}
-        </main>
-      )}
     />
   );
 }

@@ -25,21 +25,14 @@ export default function Decouverte() {
       <Interview
         nombre={3}
         sortir={() => setCommence(false)}
+        avecGenre
         noteIA="L'IA ne lit que ce que tu écris ici."
-        questions={(m) => questionsPretes(m)}
-        terminer={async (format, reponses) => {
-          const { jeton } = await appel<{ jeton: string }>('POST', '/decouverte', { format, reponses });
+        questions={(m, genre) => questionsPretes(m, genre)}
+        terminer={async (format, reponses, genre) => {
+          const { jeton } = await appel<{ jeton: string }>('POST', '/decouverte', { genre, format, reponses });
           setEssai({ jeton, format });
           window.scrollTo(0, 0);
         }}
-        autourDuFormat={(bloc) => (
-          <main className="contenu format" style={{ paddingTop: 72, gap: 36 }}>
-            <h1 className="t1 grand au-centre">Tu veux publier quoi ?</h1>
-            {bloc}
-            <p className="courant au-centre" style={{ maxWidth: '52ch' }}><strong style={{ fontWeight: 600 }}>Le conseil de la fondatrice :</strong> un reel se transforme facilement en carrousel, et vice versa.</p>
-            <p className="petit au-centre" style={{ maxWidth: '58ch' }}>Notre IA cherche tes idées uniquement à partir de ce que tu écris. Elle ne rédige pas tes publications et ne stocke rien. <Link to="/politique-de-confidentialite">Politique de confidentialité</Link></p>
-          </main>
-        )}
       />
     );
   }

@@ -3,6 +3,7 @@ export type CleMuse = 'Amie' | 'Ennemie' | 'Neutre';
 export type ChoixMuse = CleMuse | 'Toutes';
 export type Format = 'Carrousel' | 'Reel' | 'Texte';
 
+export type Genre = 'contemporaine' | 'dark' | 'romantasy' | 'historique' | 'suspense' | 'romance' | 'autre';
 export type Angle = 'Storytelling' | 'Conversation' | 'Polémique';
 
 export interface QuestionPosee {

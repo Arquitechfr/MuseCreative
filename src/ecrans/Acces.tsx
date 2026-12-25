@@ -42,7 +42,7 @@ function useSaisie() {
 /** Un compte neuf présente son livre, les autres retrouvent leur espace. */
 function Suite() {
   const { etat } = useSession();
-  const neuf = etat && !etat.livres[0]?.titre && !etat.livres[0]?.genre && etat.prochaine === 0 && etat.posts.every((p) => p.essai);
+  const neuf = etat && !etat.livres[0]?.titre && etat.prochaine === 0 && etat.posts.every((p) => p.essai);
   return <Navigate to={neuf ? '/mon-livre' : '/mon-espace'} replace />;
 }
 

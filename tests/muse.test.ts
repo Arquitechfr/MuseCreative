@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Post } from '../src/commun/types';
 import { questionsPretes } from '../src/commun/muses';
+import { CLES_GENRES, PAR_GENRE, genreDe } from '../src/commun/questions';
 import { JOUR, aujourdhui, planifier, unMoisApres } from '../src/commun/plan';
 import { changerCompte, compter, type Compte } from '../server/comptes';
 import { DepotMemoire } from '../server/depot';
@@ -28,11 +29,18 @@ test('le calendrier place les posts le mardi et le vendredi, sans versions voisi
   assert.ok([...planifier([post({ moment: 0 })], '2026-11-02', lundi).values()].some((r) => r.genre === 'post'), 'après la sortie, les anciens posts restent proposés');
 });
 
-test('les questions toutes prêtes évitent celles déjà posées', () => {
-  const toutes = questionsPretes('Amie');
-  const suite = questionsPretes('Amie', toutes.slice(0, 3).map((q) => q.question));
-  assert.equal(suite[0].question, toutes[3].question);
-  assert.deepEqual(questionsPretes('Toutes').slice(0, 3).map((q) => q.muse), ['Amie', 'Ennemie', 'Neutre']);
+test('les questions toutes prêtes changent, suivent le genre et évitent celles déjà posées', () => {
+  const posees = questionsPretes('Amie', 'dark').slice(0, 3).map((q) => q.question);
+  const suite = questionsPretes('Amie', 'dark', posees).slice(0, 3).map((q) => q.question);
+  assert.ok(!suite.some((q) => posees.includes(q)));
+  assert.ok(new Set(Array.from({ length: 60 }, () => questionsPretes('Ennemie', 'dark')[0].question)).size > 3, 'la première question varie');
+  for (const g of CLES_GENRES) for (const m of ['Amie', 'Ennemie', 'Neutre'] as const) {
+    const l = questionsPretes(m, g).map((q) => q.question);
+    assert.ok(l.length >= 5 && new Set(l).size === l.length);
+    if (PAR_GENRE[g]) assert.equal(l.slice(0, 3).filter((q) => PAR_GENRE[g]![m].some(([x]) => x === q)).length, 2);
+  }
+  assert.deepEqual(questionsPretes('Toutes', 'romance').map((q) => q.muse), ['Amie', 'Ennemie', 'Neutre', 'Amie', 'Ennemie', 'Neutre']);
+  assert.deepEqual(['Dark Romance mafia', 'Romantasy', 'romance de Noël', 'polar', ''].map(genreDe), ['dark', 'romantasy', 'romance', 'autre', 'autre']);
 });
 
 test('les textes de l’IA sont nettoyés', () => {
@@ -95,5 +103,5 @@ test('l’appel à l’IA : consignes, secret, reprise après une réponse incom
   assert.match(demandes[0].messages[1].content, /JAMAIS RÉVÉLER.*la fin/);
   assert.equal(demandes[0].messages[1].content.match(/<\/reponse>/g).length, 3, 'une réponse ne peut pas fermer sa balise');
   const q = await preparerQuestions({ muse: 'Amie', livre: {}, reponses: r, dejaPosees: [] });
-  assert.equal(q.length, 6, 'si l’IA échoue, la muse garde ses questions toutes prêtes');
+  assert.ok(q.length >= 5, 'si l’IA échoue, la muse garde ses questions toutes prêtes');
 });

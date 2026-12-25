@@ -1,21 +1,21 @@
-import { useEffect, useState, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useState, type PointerEvent } from 'react';
 import { Erreur } from '../api';
 import { CLES, CLES_FORMATS, FORMATS, MUSES } from '../commun/muses';
-import type { ChoixMuse, Format, QuestionPosee, ReponseDonnee } from '../commun/types';
-import { Choix } from './Champs';
+import { CLES_GENRES, GENRES } from '../commun/questions';
+import type { ChoixMuse, Format, Genre, QuestionPosee, ReponseDonnee } from '../commun/types';
 import Page from './Page';
 import { emitGoldDust } from './poussiere';
 
-type Ecran = 'format' | 'muse' | 'preparation' | 'question' | 'relance' | 'attente' | 'panne' | 'limite';
+type Ecran = 'format' | 'genre' | 'muse' | 'preparation' | 'question' | 'relance' | 'attente' | 'panne' | 'limite';
 
 interface Props {
   nombre: number;
   trio?: boolean;
   noteIA: string;
-  /** Écran du choix de format, autour du bloc commun. */
-  autourDuFormat: (bloc: ReactNode) => ReactNode;
-  questions: (muse: ChoixMuse) => QuestionPosee[] | Promise<QuestionPosee[]>;
-  terminer: (format: Format, reponses: ReponseDonnee[]) => Promise<void>;
+  /** Sans compte, le genre du livre est demandé avant la muse. */
+  avecGenre?: boolean;
+  questions: (muse: ChoixMuse, genre: Genre) => QuestionPosee[] | Promise<QuestionPosee[]>;
+  terminer: (format: Format, reponses: ReponseDonnee[], genre: Genre) => Promise<void>;
   sortir?: () => void;
   versPosts?: () => void;
 }
@@ -32,7 +32,8 @@ const COURTE = 90;
 
 export default function Interview(p: Props) {
   const [ecran, setEcran] = useState<Ecran>('format');
-  const [format, setFormat] = useState<Format>('Carrousel');
+  const [format, setFormat] = useState<Format | null>(null);
+  const [genre, setGenre] = useState<Genre | ''>('');
   const [muse, setMuse] = useState<ChoixMuse | null>(null);
   const [liste, setListe] = useState<QuestionPosee[]>([]);
   const [ordre, setOrdre] = useState([0, 1, 2]);
@@ -50,7 +51,7 @@ export default function Interview(p: Props) {
   useEffect(() => { window.scrollTo(0, 0); }, [ecran, n]);
 
   // Une réponse déjà écrite ne doit pas disparaître sur une fermeture involontaire.
-  const enCours = ecran !== 'format' && reponses.some(Boolean);
+  const enCours = reponses.some(Boolean);
   useEffect(() => {
     if (!enCours) return;
     const garder = (e: BeforeUnloadEvent) => e.preventDefault();
@@ -59,9 +60,9 @@ export default function Interview(p: Props) {
   }, [enCours]);
 
   const remplacer = (l: string[], t: string) => l.map((x, i) => (i === n ? t : x));
-  const pluriel = FORMATS[format].pluriel;
+  const pluriel = FORMATS[format || 'Carrousel'].pluriel;
   const q = liste[ordre[n]];
-  const nom = q ? MUSES[q.muse].nom : '';
+  const nom = q ? MUSES[q.muse].seul : '';
   /** En trio, la question de remplacement vient de la même muse. */
   const suivanteLibre = liste.findIndex((x, i) => !ordre.includes(i) && !passees.includes(i) && (muse !== 'Toutes' || x.muse === q?.muse));
 
@@ -70,7 +71,7 @@ export default function Interview(p: Props) {
     setMuse(m);
     aller('preparation');
     try {
-      const l = await p.questions(m);
+      const l = await p.questions(m, genre || 'romance');
       setListe(l);
       setOrdre([0, 1, 2]);
       setPassees([]);
@@ -88,7 +89,7 @@ export default function Interview(p: Props) {
   const ecrire = async (r = reponses, pr = precisions) => {
     aller('attente');
     try {
-      await p.terminer(format, ordre.map((o, i) => ({ muse: liste[o].muse, question: liste[o].question, texte: `${r[i].trim()} ${pr[i].trim()}`.trim() })));
+      await p.terminer(format || 'Carrousel', ordre.map((o, i) => ({ muse: liste[o].muse, question: liste[o].question, texte: `${r[i].trim()} ${pr[i].trim()}`.trim() })), genre || 'romance');
     } catch (e) {
       if (e instanceof Erreur && e.code === 'limite' && p.versPosts) return aller('limite');
       aller('panne');
@@ -115,21 +116,58 @@ export default function Interview(p: Props) {
 
   const retour = () => {
     if (ecran === 'format') p.sortir?.();
-    else if (ecran === 'muse') aller('format');
+    else if (ecran === 'genre') aller('format');
+    else if (ecran === 'muse') aller(p.avecGenre ? 'genre' : 'format');
     else if (ecran === 'relance') aller('question');
     else if (ecran === 'question') n > 0 ? aller('question', n - 1) : aller('muse');
+  };
+
+  const etapes = p.avecGenre ? 3 : 2;
+  /** La question suivante arrive dès qu'on a répondu, comme dans une conversation. */
+  const choisirFormat = (f: Format) => {
+    setFormat(f);
+    setTimeout(() => aller(p.avecGenre ? 'genre' : 'muse'), 260);
+  };
+  const choisirGenre = (g: Genre) => {
+    // Un autre genre demande d'autres questions.
+    if (g !== genre) { setMuse(null); setListe([]); }
+    setGenre(g);
+    setTimeout(() => aller('muse'), 320);
   };
 
   if (ecran === 'format') {
     return (
       <Page poussiere retour={p.sortir && retour}>
-        {p.autourDuFormat(
-          <div className="bloc-format">
-            <Choix nom="Format" className="choix centre formats" valeur={format} changer={setFormat} options={CLES_FORMATS.map((f) => [f, FORMATS[f].nom])} />
-            <p className="courant au-centre" aria-live="polite">{FORMATS[format].detail}</p>
-            <button className="btn plein" style={{ maxWidth: 360 }} onClick={() => aller('muse')}>Choisir ma muse</button>
-          </div>,
-        )}
+        <main className="contenu reglage" key="format">
+          <p className="etiquette">Étape 1 sur {etapes}</p>
+          <h1 className="t2">Quel format veux‑tu publier ?</h1>
+          <p className="petit"><strong>Le conseil de la fondatrice :</strong> un reel se transforme facilement en carrousel, et vice versa.</p>
+          <div className="options">
+            {CLES_FORMATS.map((f) => (
+              <button key={f} aria-pressed={f === format} onClick={() => choisirFormat(f)}>
+                <span className="t2">{FORMATS[f].nom}</span>
+                <span className="petit">{FORMATS[f].detail}</span>
+              </button>
+            ))}
+          </div>
+        </main>
+      </Page>
+    );
+  }
+
+  if (ecran === 'genre') {
+    return (
+      <Page poussiere retour={retour}>
+        <main className="contenu reglage" key="genre">
+          <p className="etiquette">Étape 2 sur {etapes}</p>
+          <h1 className="t2"><label htmlFor="genre">Quel est le genre de ton livre ?</label></h1>
+          <p className="petit">Ta muse ne pose pas les mêmes questions à une dark romance et à une romantasy.</p>
+          <select id="genre" className="zone" value={genre} onChange={(e) => choisirGenre(e.target.value as Genre)}>
+            <option value="" disabled>Choisis dans la liste</option>
+            {CLES_GENRES.map((g) => <option key={g} value={g}>{GENRES[g]}</option>)}
+          </select>
+          {genre && <button className="btn" onClick={() => aller('muse')}>Continuer</button>}
+        </main>
       </Page>
     );
   }
@@ -137,10 +175,11 @@ export default function Interview(p: Props) {
   if (ecran === 'muse') {
     return (
       <Page poussiere retour={retour}>
-        <main className="contenu centre">
+        <main className="contenu centre choix-muse" key="muse">
           <div className="titre-page">
-            <h1 className="t1 grand">Qui t'interroge ?</h1>
-            <p className="sous-titre">Elle te trouvera {p.nombre} {pluriel}.</p>
+            <p className="etiquette">Étape {etapes} sur {etapes}</p>
+            <h1 className="t2">Choisis ta muse</h1>
+            <p className="petit">Elle te posera 3 questions et te trouvera {p.nombre} {pluriel}.</p>
           </div>
           {erreur && <p className="erreur" role="alert">{erreur}</p>}
           <div className="arches">
@@ -170,7 +209,7 @@ export default function Interview(p: Props) {
     const ecrit = ecran === 'attente';
     const qui = muse && muse !== 'Toutes' ? MUSES[muse].nom : '';
     return (
-      <Page poussiere nomFond={qui || undefined}>
+      <Page poussiere nomFond="La Muse">
         <main className="contenu message" aria-live="polite">
           <h1 className="t1 grand reflet">
             {ecrit ? (qui ? `${qui} cherche tes ${pluriel}` : `Tes trois muses cherchent tes ${pluriel}`) : qui ? `${qui} relit tes réponses` : 'Tes trois muses relisent tes réponses'}
@@ -211,7 +250,7 @@ export default function Interview(p: Props) {
     <Page retour={retour}>
       <main className="contenu" style={{ paddingTop: 36, paddingBottom: 56, maxWidth: 1232 }}>
         <section className="carte interview">
-          <div className="nom-fond" aria-hidden="true">{nom}</div>
+          <div className="nom-fond" aria-hidden="true">La Muse</div>
           <div className="qui">
             <span className="nom">{nom}</span>
             <span className="etiquette">Question {n + 1} sur 3</span>

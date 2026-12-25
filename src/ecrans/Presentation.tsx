@@ -1,57 +1,60 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ANGLES, MUSES } from '../commun/muses';
-import type { Angle } from '../commun/types';
 import { Choix } from '../composants/Champs';
-import Idee, { type ContenuIdee } from '../composants/Idee';
 import Page from '../composants/Page';
 
 // Livres inventés. Chaque idée ne s'appuie que sur la réponse affichée, comme le fait Muse.
-const REPONSE = "Elle a écrit à son ex qu'elle l'aimait encore, et elle n'a jamais posté la lettre. Dix ans plus tard, il l'aide à déménager et il la trouve au fond d'un carton.";
-const IDEES: Record<Angle, ContenuIdee & { titre: string }> = {
-  Storytelling: {
-    titre: 'La lettre jamais postée',
-    pourquoi: "On sait ce qu'il ignore. Tes lectrices attendront le moment où il l'apprend.",
-    accroche: "Elle lui a écrit qu'elle l'aimait encore. Il ne l'a jamais su.",
-    lignes: ["La lettre, et ce qu'elle osait lui avouer.", 'Le moment où elle décide de ne pas la poster.', "Dix ans plus tard, le jour où il vient l'aider à déménager.", "Le carton. Arrête-toi juste avant qu'il lise."],
-  },
-  Conversation: {
-    titre: "Tu l'aurais postée, toi ?",
-    pourquoi: "Beaucoup ont un message qu'elles n'ont jamais envoyé. Elles auront quelque chose à te répondre.",
-    accroche: 'Ton ex tombe sur la lettre que tu ne lui as jamais envoyée. Tu fais quoi ?',
-    lignes: ["Pose la situation : une lettre d'amour cachée pendant dix ans.", 'Raconte ce que ton héroïne a choisi.', 'Dis ce que tu aurais fait à sa place.', 'Demande à tes lectrices : la poster, la brûler ou la garder ?'],
-  },
-  Polémique: {
-    titre: 'Dix ans de silence, lâcheté ou courage ?',
-    pourquoi: 'Tes lectrices vont prendre parti pour lui ou pour elle, et le défendre en commentaire.',
-    accroche: "Elle lui a caché la vérité pendant dix ans. Je la défends quand même.",
-    lignes: ["Ce qu'on peut lui reprocher : elle l'aimait et n'a rien dit.", 'Ce qui l\'excuse, selon toi.', "La scène du carton : il découvre seul ce qu'elle aurait dû lui dire.", 'Laisse tes lectrices trancher.'],
-  },
+const EXEMPLE = {
+  question: "C'est quoi la pire décision prise dans ton livre ?",
+  reponse: "Elle a écrit à son ex qu'elle l'aimait encore, et elle n'a jamais posté la lettre. Dix ans plus tard, il l'aide à déménager et il la trouve au fond d'un carton.",
+  titre: 'La lettre jamais postée',
+  accroche: "Elle lui a écrit qu'elle l'aimait encore, et il ne l'a jamais su.",
+  images: ["La lettre, et ce qu'elle osait lui avouer.", 'Le moment où elle décide de ne pas la poster.', "Dix ans plus tard, le jour où il vient l'aider à déménager.", "Le carton, juste avant qu'il lise."],
 };
 
-const QUESTION_SCENE = 'Ton héroïne aurait dû partir en courant. Pourquoi elle reste ?';
+const QUESTION_SCENE = "Ils se plaisent et ils sont adultes. Qu'est-ce qui les empêche d'être ensemble ?";
 const REPONSE_SCENE = 'Ils ont hérité du même restaurant, et le premier qui part perd sa part. Elle ne le supporte pas, mais elle refuse de lui laisser la cuisine de sa grand-mère.';
-const IDEES_SCENE: [Angle, string][] = [['Storytelling', 'Le premier qui part a perdu'], ['Conversation', 'Tu partagerais ta cuisine avec ton pire ennemi ?'], ['Polémique', "Elle reste par orgueil, et elle a raison"]];
+const IDEES_SCENE = ['Le premier qui part a perdu', 'La cuisine de sa grand-mère, et pourquoi elle y tient', 'Tu partagerais ta cuisine avec ton pire ennemi ?'];
 
-const ETAPES = [
-  ['Choisis ton format et ta muse', "Carrousel, reel ou texte. Puis la Bestfriend, l'ennemie ou la neutre : chacune a sa façon de te questionner."],
+const ETAPES: [string, React.ReactNode][] = [
+  ['Choisis ton format et ton genre', 'Carrousel, reel ou texte, puis le genre de ton livre, pour que les questions lui correspondent.'],
+  ['Choisis ta muse', <><b>La Bestfriend</b> plaisante et s'emballe pour tes personnages. <b>L'ennemie</b> ne te croit pas sur parole et te pousse à préciser. <b>La neutre</b> reste posée et va chercher le fond de ton histoire.</>],
   ['Raconte ton livre', 'Trois questions, une à la fois. Si ta réponse est courte, ta muse te relance. Tu peux aussi passer une question.'],
   ['Découvre tes idées', 'Tes réponses deviennent trois idées de posts, prêtes à être développées avec ta propre voix.'],
 ];
 
-const GENERIQUE = ['Présente ton personnage principal.', 'Partage ta citation préférée.', 'Parle de ton trope préféré.', 'Montre ton inspiration pour ton univers.'];
-const DEUX: { livre: string; dit: string; idees: [Angle, string][] }[] = [
+const GENERIQUE = ['Présente ton personnage principal.', 'Partage ta citation préférée.', 'Parle de ton trope préféré.'];
+const DEUX = [
   {
     livre: 'Une romance au bureau',
     dit: "Il s'est juré de ne plus jamais travailler avec quelqu'un qu'il aime. Au chapitre 1, on lui présente sa nouvelle associée.",
-    idees: [['Storytelling', 'Le jour où sa règle entre dans son bureau'], ['Conversation', 'Tomber amoureuse au travail, tu oserais ?'], ['Polémique', "Il la repousse pour la protéger, ou pour se protéger ?"]],
+    idees: ['Le jour où sa règle entre dans son bureau', 'Tomber amoureuse au travail, tu oserais ?', 'Il la repousse pour la protéger, ou pour se protéger ?'],
   },
   {
     livre: 'Une romance de village',
     dit: "Elle revient vendre la maison de sa mère. Le seul notaire du coin est l'homme qu'elle a planté devant l'autel.",
-    idees: [['Storytelling', 'Signer la vente devant son ex-fiancé'], ['Conversation', "Qui tu ne voudrais surtout pas recroiser dans ton village ?"], ['Polémique', "Partir le jour du mariage, ça se pardonne ?"]],
+    idees: ['Signer la vente devant son ex-fiancé', 'Qui tu ne voudrais surtout pas recroiser ?', 'Partir le jour du mariage, ça se pardonne ?'],
   },
 ];
+
+const calme = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** Vrai dès que l'élément est arrivé à l'écran, et le reste ensuite. */
+function useVu<T extends HTMLElement>(part = .4) {
+  const ref = useRef<T>(null);
+  const [vu, setVu] = useState(false);
+  useEffect(() => {
+    if (!ref.current) return;
+    const o = new IntersectionObserver(([x]) => {
+      if (!x.isIntersecting) return;
+      setVu(true);
+      o.disconnect();
+    }, { threshold: part });
+    o.observe(ref.current);
+    return () => o.disconnect();
+  }, [part]);
+  return [ref, vu] as const;
+}
 
 const QUESTIONS: [string, React.ReactNode][] = [
   ["Est-ce que l'IA écrit à ma place ?", "Non. Elle ne rédige pas tes publications. Elle lit tes réponses, repère ce qui mérite d'être raconté et te propose un angle, une accroche possible et des points à développer. C'est toi qui écris, avec ta voix."],
@@ -59,68 +62,66 @@ const QUESTIONS: [string, React.ReactNode][] = [
   ['Puis-je utiliser les idées pour Instagram, TikTok ou Facebook ?', "Oui. Tu choisis ton format avant l'interview : un carrousel, un reel ou un texte. Tu publies ensuite où tu veux, y compris sur Threads. Muse ne publie rien à ta place."],
   ['Est-ce que je risque de spoiler mon livre ?', "Ta muse ne connaît que ce que tu lui dis pendant l'interview. Garde tes secrets pour toi et parle-lui des émotions, des relations et des scènes que tu peux montrer."],
   ['Est-ce que mon livre doit être terminé ?', "Non. Tu peux commencer pendant l'écriture, avant la sortie, ou une fois ton livre sorti."],
-  ["Est-ce que Muse marche pour d'autres genres que la romance ?", "Muse est d'abord pensée pour la romance, et certaines questions parlent d'amour. Tu peux l'essayer avec un autre genre et passer celles qui ne te parlent pas."],
+  ["Est-ce que Muse marche pour d'autres genres que la romance ?", "Oui, tu indiques ton genre avant l'interview. Muse est d'abord pensée pour la romance, avec des questions propres à la dark romance, à la romantasy, à l'historique ou au suspense. Pour un autre genre, elle te pose des questions qui conviennent à tous les romans."],
   ["C'est vraiment gratuit ?", "Oui. L'essai se fait sans compte : 3 questions, 3 idées de posts. Avec un compte gratuit, ta muse t'interroge ensuite une fois par mois et te trouve 5 idées. Une offre payante arrivera plus tard pour celles qui veulent aller plus loin."],
   ['Que deviennent mes réponses ?', <>Sans compte, elles servent à trouver tes idées et ne sont pas enregistrées. Avec un compte, elles sont gardées dans ton espace, où tu peux les modifier ou les supprimer. L'IA est hébergée en France. <Link to="/politique-de-confidentialite">Lire la politique de confidentialité</Link></>],
 ];
 
+/** La question, la réponse, puis l'idée : les vrais écrans de l'outil, l'un sous l'autre. */
 function Apercu() {
-  const [angle, setAngle] = useState<Angle>('Storytelling');
-  const idee = IDEES[angle];
+  const [ref, vu] = useVu<HTMLDivElement>(.25);
   return (
-    <section className="partie-accueil" aria-labelledby="apercu">
+    <section className="partie-accueil moyenne" aria-labelledby="apercu">
       <div className="titre-page">
-        <h2 id="apercu" className="t1 section">Une réponse, une idée de post</h2>
-        <p className="sous-titre">Une même réponse. Trois façons de raconter ton histoire.</p>
+        <p className="accroche">C'est quoi Muse Créative ?</p>
+        <h2 id="apercu" className="t1 section">Une réponse = une idée de post</h2>
       </div>
-      <div className="carte exemple">
-        <div className="echange">
-          <div><p className="etiquette">{MUSES.Amie.nom} demande</p><p className="t2 demande">C'est quoi la pire décision de ton héroïne ?</p></div>
-          <div><p className="etiquette">L'autrice répond</p><p className="courant">{REPONSE}</p></div>
+      <div className="demonstration">
+        <div className="carte interview">
+          <div className="nom-fond" aria-hidden="true">La Muse</div>
+          <p className="etiquette">La muse Bestfriend demande :</p>
+          <p className="question">{EXEMPLE.question}</p>
+          <div className="fausse-zone"><span className="etiquette">L'autrice répond :</span>{EXEMPLE.reponse}</div>
         </div>
-        <div className="trouvaille">
-          <Choix nom="Angle" className="choix centre" valeur={angle} changer={setAngle} options={ANGLES.map((a) => [a, a])} />
-          <div className="resultat" key={angle} aria-live="polite">
-            <h3 className="t2 angle">{idee.titre}</h3>
-            <Idee format="Carrousel" idee={idee} />
-          </div>
+        <div className={vu ? 'passage vu' : 'passage'} ref={ref}><p>Ta muse cherche ton idée dans ta réponse</p></div>
+        <div className={vu ? 'carte trouve vu' : 'carte trouve'}>
+          <p className="etiquette">Ton idée de carrousel</p>
+          <h3 className="t2 angle">{EXEMPLE.titre}</h3>
+          <div className="accroche-idee"><p className="etiquette">Une accroche possible</p><p className="t2">{EXEMPLE.accroche}</p></div>
+          <p className="etiquette">Ce que tu peux raconter sur chaque image</p>
+          <ol className="vignettes">{EXEMPLE.images.map((t, i) => <li key={t}><span className="etiquette">Image {i + 1}</span>{t}</li>)}</ol>
         </div>
-        <p className="petit">Exemple inventé, pour un carrousel.</p>
+        <p className="petit au-centre">Ce livre est inventé pour l'exemple.</p>
       </div>
     </section>
   );
 }
 
-/** Les trois étapes se jouent une fois quand on arrive dessus, puis s'arrêtent. Un clic sur une étape reprend la main. */
+function Capture({ nom }: { nom: string }) {
+  return (
+    <picture>
+      <source media="(max-width: 860px)" srcSet={`/captures/${nom}-telephone.webp`} width={780} height={1240} />
+      <img src={`/captures/${nom}.webp`} width={1840} height={1400} alt="" loading="lazy" />
+    </picture>
+  );
+}
+
+/** Les étapes se jouent une fois quand on arrive dessus, puis s'arrêtent. Un clic sur une étape reprend la main. */
 function Etapes() {
-  const zone = useRef<HTMLDivElement>(null);
+  const [zone, vu] = useVu<HTMLDivElement>(.5);
   const [etape, setEtape] = useState(0);
   const [joue, setJoue] = useState(false);
-  const [lettres, setLettres] = useState(0);
+  const [lettres, setLettres] = useState(REPONSE_SCENE.length);
 
-  useEffect(() => {
-    if (!zone.current || matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setLettres(REPONSE_SCENE.length);
-      return;
-    }
-    const o = new IntersectionObserver(([x]) => {
-      if (!x.isIntersecting) return;
-      setJoue(true);
-      o.disconnect();
-    }, { threshold: .5 });
-    o.observe(zone.current);
-    return () => o.disconnect();
-  }, []);
-
+  useEffect(() => { if (vu && !calme()) setJoue(true); }, [vu]);
   useEffect(() => {
     if (!joue) return;
-    if (etape === 2) return setJoue(false);
-    const t = setTimeout(() => setEtape(etape + 1), etape === 0 ? 3200 : 6000);
+    if (etape === ETAPES.length - 1) return setJoue(false);
+    const t = setTimeout(() => setEtape(etape + 1), [3500, 6500, 6000][etape]);
     return () => clearTimeout(t);
   }, [joue, etape]);
-
   useEffect(() => {
-    if (etape !== 1 || !joue) return setLettres(REPONSE_SCENE.length);
+    if (etape !== 2 || !joue) return setLettres(REPONSE_SCENE.length);
     setLettres(0);
     const t = setInterval(() => setLettres((n) => Math.min(n + 2, REPONSE_SCENE.length)), 45);
     return () => clearInterval(t);
@@ -128,9 +129,7 @@ function Etapes() {
 
   return (
     <section className="partie-accueil" aria-labelledby="etapes">
-      <div className="titre-page">
-        <h2 id="etapes" className="t1 section">Comment ça marche</h2>
-      </div>
+      <h2 id="etapes" className="t1 section au-centre">Comment ça marche</h2>
       <div className="deroule" ref={zone}>
         <ol className="etapes">
           {ETAPES.map(([titre, texte], i) => (
@@ -142,23 +141,45 @@ function Etapes() {
             </li>
           ))}
         </ol>
-        <div className="carte scene" aria-hidden="true">
-          {etape === 0 && (
-            <div className="plan-scene" key="0">
-              <div className="fausses"><span className="prise">Des carrousels</span><span>Des reels</span><span>Du texte</span></div>
-              <div className="fausses muses"><span>La Bestfriend</span><span className="prise tard">L'ennemie</span><span>La neutre</span></div>
-            </div>
-          )}
-          {etape === 1 && (
-            <div className="plan-scene" key="1">
+        <div className={etape < 2 ? 'carte scene ecran' : 'carte scene'} aria-hidden="true">
+          {etape < 2 && <div className="plan-scene" key={etape}><Capture nom={etape === 0 ? 'format' : 'muse'} /></div>}
+          {etape === 2 && (
+            <div className="plan-scene" key="2">
               <p className="t2 demande au-centre">{QUESTION_SCENE}</p>
               <p className="fausse-zone">{REPONSE_SCENE.slice(0, lettres)}{lettres < REPONSE_SCENE.length && <span className="curseur" />}</p>
             </div>
           )}
-          {etape === 2 && <div className="plan-scene arrivent" key="2">{IDEES_SCENE.map(([a, t]) => <div className="trouvee" key={t}><span className="etiquette">{a}</span><span className="t2">{t}</span></div>)}</div>}
+          {etape === 3 && <div className="plan-scene arrivent" key="3">{IDEES_SCENE.map((t) => <div className="trouvee" key={t}><span className="t2">{t}</span></div>)}</div>}
         </div>
       </div>
     </section>
+  );
+}
+
+/** Les deux mêmes autrices, avec un générateur classique puis avec Muse. La bascule se fait seule une fois. */
+function Comparaison() {
+  const [ref, vu] = useVu<HTMLDivElement>(.6);
+  const [avec, setAvec] = useState(0);
+  const touche = useRef(false);
+  useEffect(() => {
+    if (!vu) return;
+    const t = setTimeout(() => { if (!touche.current) setAvec(1); }, calme() ? 0 : 2800);
+    return () => clearTimeout(t);
+  }, [vu]);
+  return (
+    <div className="comparaison-livres" ref={ref}>
+      <Choix nom="Comparer" className="choix centre" valeur={avec} changer={(v) => { touche.current = true; setAvec(v); }} options={[[0, 'Un générateur classique'], [1, 'Muse Créative']]} />
+      <p className="courant au-centre" aria-live="polite">{avec ? 'Avec Muse Créative, elles racontent leur livre et plus rien ne se ressemble.' : 'Deux autrices indiquent leur genre, la romance contemporaine, et reçoivent la même liste.'}</p>
+      <div className="deux">
+        {DEUX.map((d) => (
+          <div className={avec ? 'livre-exemple avec' : 'livre-exemple'} key={d.livre}>
+            <h3 className="t2">{d.livre}</h3>
+            <p className="petit">{avec ? d.dit : 'Genre : romance contemporaine'}</p>
+            <ul key={avec}>{(avec ? d.idees : GENERIQUE).map((t) => <li key={t}>{t}</li>)}</ul>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -168,8 +189,8 @@ export default function Presentation({ commencer }: { commencer: () => void }) {
     <Page poussiere>
       <main className="presentation">
         <section className="bienvenue">
-          <p className="accroche">Ton prochain post se cache peut-être déjà dans ton roman.</p>
-          <h1 className="t1 accueil">Invoque ta muse</h1>
+          <p className="accroche">Ton prochain post se cache déjà dans ton roman.</p>
+          <h1 className="t1 accueil" data-texte="Invoque ta muse">Invoque ta muse</h1>
           <p className="promesse">Réponds à quelques questions sur ton roman et découvre des idées de publications personnalisées pour tes réseaux sociaux.</p>
           {bouton}
           <p className="petit">Gratuit et sans inscription.</p>
@@ -183,25 +204,7 @@ export default function Presentation({ commencer }: { commencer: () => void }) {
             <h2 id="pourquoi" className="t1 section">Ton histoire mérite mieux que des idées toutes faites</h2>
             <p className="sous-titre">Tu n'as pas écrit un roman comme les autres. Alors pourquoi ta communication devrait-elle ressembler à celle de tout le monde ?</p>
           </div>
-          <div className="carte comparer">
-            <div className="generique">
-              <h3 className="t2">Deux autrices de romance contemporaine demandent des idées à un générateur classique</h3>
-              <p className="courant">Il ne connaît que leur genre. Elles reçoivent toutes les deux la même liste.</p>
-              <ul>{GENERIQUE.map((g) => <li key={g}>{g}</li>)}</ul>
-            </div>
-            <div className="avec-muse">
-              <h3 className="t2">Avec Muse, elles racontent leur livre. Plus rien ne se ressemble.</h3>
-              <div className="deux">
-                {DEUX.map((d) => (
-                  <div className="livre-exemple" key={d.livre}>
-                    <h4 className="t2">{d.livre}</h4>
-                    <div><p className="etiquette">Ce qu'elle a répondu</p><p className="courant">{d.dit}</p></div>
-                    <ul aria-label="Ses idées">{d.idees.map(([a, t]) => <li key={t}><span className="etiquette">{a}</span>{t}</li>)}</ul>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
+          <Comparaison />
           <div className="principes">
             <div><h3 className="t2">Pas de contenu générique</h3><p className="courant">Les propositions s'appuient sur les particularités de ton histoire, pas sur une simple liste de prompts pour auteurs.</p></div>
             <div><h3 className="t2">Ta voix reste la tienne</h3><p className="courant">Muse t'aide à trouver quoi raconter. C'est toujours toi qui choisis comment le raconter.</p></div>
@@ -210,7 +213,7 @@ export default function Presentation({ commencer }: { commencer: () => void }) {
         </section>
 
         <section className="partie-accueil etroite" aria-labelledby="faq">
-          <h2 id="faq" className="t1 section au-centre">Tes questions</h2>
+          <h2 id="faq" className="t1 section au-centre">Foire aux questions</h2>
           <div className="faq">
             {QUESTIONS.map(([q, r]) => <details key={q}><summary className="t2">{q}</summary><p className="courant">{r}</p></details>)}
           </div>

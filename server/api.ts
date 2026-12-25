@@ -3,7 +3,8 @@ import express from 'express';
 import type { Auth, DecodedIdToken } from 'firebase-admin/auth';
 import { CLES, CLES_FORMATS, REPONSES_GRATUIT } from '../src/commun/muses';
 import { JOUR, aujourdhui, unMoisApres } from '../src/commun/plan';
-import type { ChoixMuse, CleMuse, Format, Post, Reponse, ReponseDonnee } from '../src/commun/types';
+import { CLES_GENRES, GENRES } from '../src/commun/questions';
+import type { ChoixMuse, CleMuse, Format, Genre, Post, Reponse, ReponseDonnee } from '../src/commun/types';
 import {
   Refus, changerCompte, cheminCompte, compteDe, compter, contexte, estTesteuse, etatDe, listerPosts, listerReponses, livreVide, relues, type Compte, type LivreStocke,
 } from './comptes';
@@ -14,7 +15,7 @@ import { autorise, empreinte, ouvrirJeton, signer } from './limites';
 import { arreter, confirmerPaiement, couperMaintenant, creerPaiement, offrePublique, paiementOuvert, portail } from './paiement';
 import { lireSynopsis } from './synopsis';
 
-interface Essai { format: Format; reponses: ReponseDonnee[]; posts: PostEcrit[] }
+interface Essai { genre?: Genre; format: Format; reponses: ReponseDonnee[]; posts: PostEcrit[] }
 
 const texte = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const emailValide = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e) && e.length <= 254;
@@ -59,8 +60,9 @@ export function creerApi(firebase: { depot: Depot; auth: Auth } | null): express
     if (!autorise(`ip:${empreinte(req.ip || '')}`, 6, JOUR) || !autorise('decouverte', Number(process.env.DECOUVERTES_PAR_JOUR) || 300, JOUR)) {
       throw new Refus(429, 'limite', 'Ta muse a beaucoup travaillé aujourd\'hui. Reviens demain, ou crée ton compte gratuit.');
     }
-    const posts = await ecrirePosts({ nombre: 3, format, reponses, livre: {} });
-    return { jeton: signer({ format, reponses, posts } satisfies Essai) };
+    const genre: Genre | undefined = CLES_GENRES.includes(req.body?.genre) ? req.body.genre : undefined;
+    const posts = await ecrirePosts({ nombre: 3, format, reponses, livre: { genre: genre && genre !== 'autre' ? GENRES[genre] : undefined } });
+    return { jeton: signer({ genre, format, reponses, posts } satisfies Essai) };
   }));
 
   api.post('/decouverte/email', lire, route(async (req) => {
@@ -158,7 +160,8 @@ export function creerApi(firebase: { depot: Depot; auth: Auth } | null): express
     let mien = false;
     await changerCompte(depot, moi.uid, (c) => {
       mien = !c.essaiRecu && !c.derniere;
-      return { essaiRecu: true };
+      const genre = essai.genre && !['romance', 'autre'].includes(essai.genre) ? GENRES[essai.genre] : '';
+      return { essaiRecu: true, livres: c.livres.map((l, i) => (i === 0 && !l.genre ? { ...l, genre } : l)) };
     });
     if (!mien) return;
     const livre = moi.compte.livres[0].id;
