@@ -54,8 +54,9 @@ button:disabled { cursor: default; opacity: .55; }
 .titre-page { display: flex; flex-direction: column; gap: 14px; text-align: center; }
 
 /* Accueil */
-.contenu.bienvenue { --large: 900px; align-items: center; justify-content: center; gap: 26px; text-align: center; padding: 72px 16px 96px; }
-.bienvenue .promesse { font-family: var(--lecture); font-size: clamp(20px, 2.4vw, 27px); line-height: 1.4; color: var(--texte); max-width: 30ch; text-wrap: balance; }
+.contenu.bienvenue { --large: 1200px; align-items: center; justify-content: center; gap: 26px; text-align: center; padding: 72px 16px 96px; }
+.bienvenue .promesse { font-family: var(--lecture); font-size: 17px; line-height: 1.5; color: var(--texte); text-wrap: balance; }
+@media (min-width: 900px) { .bienvenue .promesse { font-size: clamp(17px, 1.5vw, 20px); white-space: nowrap; } }
 
 /* Textes */
 .t1 { font-family: var(--serif); font-weight: 300; line-height: 1; text-wrap: balance; font-size: clamp(42px, 6.4vw, 78px); }

@@ -22,9 +22,9 @@ export default function Decouverte() {
       <Page poussiere>
         <main className="contenu bienvenue">
           <h1 className="t1 accueil">Invoque ta muse</h1>
-          <p className="promesse">Muse Créative t'interviewe sur ton livre et transforme tes réponses en posts pour tes réseaux.</p>
+          <p className="promesse">Muse Créative t'interviewe sur ton livre et transforme tes réponses en idées de posts pour tes réseaux sociaux.</p>
           <button className="btn moyen" style={{ maxWidth: 340 }} onClick={() => { setCommence(true); window.scrollTo(0, 0); }}>Commencer mon interview</button>
-          <p className="petit">3 questions, 3 posts. Gratuit et sans inscription.</p>
+          <p className="petit">Gratuit et sans inscription.</p>
         </main>
       </Page>
     );
