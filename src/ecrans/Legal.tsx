@@ -46,7 +46,7 @@ export function Mentions() {
 
 export function Confidentialite() {
   return (
-    <Texte titre="Politique de confidentialité" date="25 décembre 2026">
+    <Texte titre="Politique de confidentialité" date="26 décembre 2026">
       <section>
         <h2 className="t2">Qui sommes-nous</h2>
         <p>Muse Créative est édité par Moonheaven Lab. Pour toute question sur tes données, écris à {contact}.</p>
@@ -55,7 +55,7 @@ export function Confidentialite() {
         <h2 className="t2">Si tu essaies sans compte</h2>
         <ul>
           <li>Tes trois réponses sont envoyées à notre IA pour trouver tes idées de posts. Nous ne les enregistrons pas.</li>
-          <li>Ton adresse email sert à t'envoyer tes idées. Si tu acceptes le rappel, nous la gardons une semaine, puis nous l'effaçons. Sinon, nous ne la gardons pas.</li>
+          <li>Tes idées s'affichent à l'écran, sans que tu donnes ton adresse email. Elles restent dans ton onglet avec tes réponses, et disparaissent quand tu le fermes.</li>
           <li>Si tu crées un compte juste après, tes réponses et tes idées y sont ajoutées.</li>
         </ul>
       </section>
@@ -94,7 +94,7 @@ export function Confidentialite() {
       </section>
       <section>
         <h2 className="t2">Cookies</h2>
-        <p>Muse garde seulement dans ton navigateur ce qu'il faut pour que tu restes connectée. Il n'y a ni publicité ni suivi.</p>
+        <p>Muse garde seulement dans ton navigateur ce qu'il faut pour que tu restes connectée et, si tu essaies sans compte, tes idées jusqu'à la fermeture de l'onglet. Il n'y a ni publicité ni suivi.</p>
       </section>
     </Texte>
   );

@@ -8,6 +8,11 @@ export interface ContenuIdee {
   plans?: string[];
 }
 
+/** L'idée en texte simple, pour la copie. Les tout premiers posts, rédigés en entier, n'ont pas d'accroche. */
+export const enTexte = (p: { titre: string; format: Format; pourquoi?: string; accroche?: string; lignes: string[]; plans: string[] }) => (p.accroche
+  ? [p.titre, p.pourquoi, `Accroche possible : ${p.accroche}`, ...p.lignes.map((l, i) => `${i + 1}. ${l}${p.format === 'Reel' ? ` (à filmer : ${p.plans[i] || PLANS[i]})` : ''}`)].join('\n')
+  : p.lignes.join('\n'));
+
 const PARTIE: Record<Format, string> = { Carrousel: 'Image', Reel: 'Plan', Texte: 'Partie' };
 
 /** Une idée à développer : pourquoi elle touche, une accroche possible, et ce que l'autrice peut raconter. */

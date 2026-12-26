@@ -36,7 +36,7 @@ export function Accueil() {
         ) : (
           <section className="carte invitation">
             <h2 className="t2 geant">Ta muse a 3{'\u00a0'}questions pour toi</h2>
-            {etat.payante && etat.livres.length > 1 ? (
+            {etat.livres.length > 1 ? (
               <>
                 <p className="courant">On parle de quel livre ?</p>
                 <Choix nom="Livre" className="choix centre" valeur={actuel.id} changer={setLivre} options={etat.livres.map((l, i) => [l.id, l.titre || `Livre ${i + 1}`])} />

@@ -89,3 +89,10 @@ export interface OffrePublique {
   ouverte: boolean;
   prix: string;
 }
+
+/** L'essai sans compte, tel qu'il est affiché et gardé dans l'onglet. */
+export interface EssaiDecouverte {
+  format: Format;
+  reponses: ReponseDonnee[];
+  posts: { titre: string; angle: Angle; pourquoi: string; accroche: string; lignes: string[]; plans: string[]; moment: number; reponse: number }[];
+}

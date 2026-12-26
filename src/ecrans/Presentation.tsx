@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Choix } from '../composants/Champs';
+import Offres from '../composants/Offres';
 import Page from '../composants/Page';
 
 // Livres inventés. Chaque idée ne s'appuie que sur la réponse affichée, comme le fait Muse.
@@ -63,7 +64,7 @@ const QUESTIONS: [string, React.ReactNode][] = [
   ['Est-ce que je risque de spoiler mon livre ?', "Ta muse ne connaît que ce que tu lui dis pendant l'interview. Garde tes secrets pour toi et parle-lui des émotions, des relations et des scènes que tu peux montrer."],
   ['Est-ce que mon livre doit être terminé ?', "Non. Tu peux commencer pendant l'écriture, avant la sortie, ou une fois ton livre sorti."],
   ["Est-ce que Muse marche pour d'autres genres que la romance ?", "Oui, tu indiques ton genre avant l'interview. Muse est d'abord pensée pour la romance, avec des questions propres à la dark romance, à la romantasy, à l'historique ou au suspense. Pour un autre genre, elle te pose des questions qui conviennent à tous les romans."],
-  ["C'est vraiment gratuit ?", "Oui. L'essai se fait sans compte : 3 questions, 3 idées de posts. Avec un compte gratuit, ta muse t'interroge ensuite une fois par mois et te trouve 5 idées. Une offre payante arrivera plus tard pour celles qui veulent aller plus loin."],
+  ["C'est vraiment gratuit ?", "Oui. L'essai se fait sans compte : 3 questions, et tes 3 idées s'affichent juste après. Avec un compte gratuit, ta muse t'interroge ensuite une fois par mois et te trouve 5 idées. L'offre Premium arrivera plus tard pour celles qui veulent organiser toute leur communication."],
   ['Que deviennent mes réponses ?', <>Sans compte, elles servent à trouver tes idées et ne sont pas enregistrées. Avec un compte, elles sont gardées dans ton espace, où tu peux les modifier ou les supprimer. L'IA est hébergée en France. <Link to="/politique-de-confidentialite">Lire la politique de confidentialité</Link></>],
 ];
 
@@ -79,7 +80,7 @@ function Apercu() {
       <div className="demonstration">
         <div className="carte interview">
           <div className="nom-fond" aria-hidden="true">La Muse</div>
-          <p className="etiquette">La muse Bestfriend demande :</p>
+          <div className="qui"><span className="nom">Bestfriend</span></div>
           <p className="question">{EXEMPLE.question}</p>
           <div className="fausse-zone"><span className="etiquette">L'autrice répond :</span>{EXEMPLE.reponse}</div>
         </div>
@@ -210,6 +211,15 @@ export default function Presentation({ commencer }: { commencer: () => void }) {
             <div><h3 className="t2">Ta voix reste la tienne</h3><p className="courant">Muse t'aide à trouver quoi raconter. C'est toujours toi qui choisis comment le raconter.</p></div>
             <div><h3 className="t2">Pas besoin de spoiler</h3><p className="courant">Explore les émotions, les thèmes et les relations de ton roman sans dévoiler les secrets de ton intrigue.</p></div>
           </div>
+        </section>
+
+        <section className="partie-accueil" aria-labelledby="offres">
+          <h2 id="offres" className="t1 section au-centre">Choisis comment avancer avec ta muse</h2>
+          <Offres actions={[
+            <button key="d" className="btn plein" onClick={commencer}>Faire mon interview</button>,
+            <Link key="g" className="btn2 plein" to="/inscription">Créer mon compte gratuit</Link>,
+            <Link key="p" className="btn2 plein" to="/offre">Me prévenir de l'ouverture</Link>,
+          ]} />
         </section>
 
         <section className="partie-accueil etroite" aria-labelledby="faq">

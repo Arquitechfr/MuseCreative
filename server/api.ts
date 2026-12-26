@@ -9,7 +9,7 @@ import {
   Refus, changerCompte, cheminCompte, compteDe, compter, contexte, estTesteuse, etatDe, listerPosts, listerReponses, livreVide, relues, type Compte, type LivreStocke,
 } from './comptes';
 import type { Depot } from './depot';
-import { CONTACT, emailDecouverte, emailDisponible, envoyer } from './emails';
+import { CONTACT, envoyer } from './emails';
 import { declinerPost, ecrirePosts, iaDisponible, preparerQuestions, type PostEcrit } from './ia';
 import { autorise, empreinte, ouvrirJeton, signer } from './limites';
 import { arreter, confirmerPaiement, couperMaintenant, creerPaiement, offrePublique, paiementOuvert, portail } from './paiement';
@@ -62,20 +62,7 @@ export function creerApi(firebase: { depot: Depot; auth: Auth } | null): express
     }
     const genre: Genre | undefined = CLES_GENRES.includes(req.body?.genre) ? req.body.genre : undefined;
     const posts = await ecrirePosts({ nombre: 3, format, reponses, livre: { genre: genre && genre !== 'autre' ? GENRES[genre] : undefined } });
-    return { jeton: signer({ genre, format, reponses, posts } satisfies Essai) };
-  }));
-
-  api.post('/decouverte/email', lire, route(async (req) => {
-    const email = texte(req.body?.email, 254).toLowerCase(), rappel = req.body?.rappel === true;
-    if (!emailValide(email)) throw new Refus(400, 'email', 'Cette adresse est incomplète. Exemple : ton@email.fr');
-    const essai = ouvrirJeton<Essai>(req.body?.jeton, 6 * 3600000);
-    if (!essai) throw new Refus(400, 'expire', 'Ton interview a expiré. Recommence-la pour recevoir tes idées.');
-    if (!emailDisponible()) throw new Error('BREVO_API_KEY manquante');
-    if (!autorise(`email:${empreinte(email)}`, 3, JOUR) || !autorise(`envoi:${empreinte(req.ip || '')}`, 8, JOUR)) throw new Refus(429, 'limite', 'Tes idées ont déjà été envoyées. Regarde aussi dans tes indésirables.');
-    const garde = rappel && !!firebase;
-    await envoyer({ a: email, ...emailDecouverte(essai.format, essai.posts.map((p) => ({ ...p, format: essai.format })), garde) });
-    if (garde) await firebase!.depot.ecrire(`rappels/${empreinte(email)}`, { email, quand: Date.now() + 7 * JOUR });
-    return { ok: true };
+    return { jeton: signer({ genre, format, reponses, posts } satisfies Essai), posts };
   }));
 
   // Liste d'attente de l'offre payante.
@@ -170,7 +157,6 @@ export function creerApi(firebase: { depot: Depot; auth: Auth } | null): express
   }));
 
   api.post('/livres', lire, abonnee(async (_req, moi) => {
-    reservePayante(moi);
     await changerCompte(depot, moi.uid, (c) => {
       if (c.livres.length >= 30) throw new Refus(400, 'livres', 'Tu as déjà 30 livres dans ton espace.');
       return { livres: [...c.livres, livreVide()] };
@@ -198,7 +184,6 @@ export function creerApi(firebase: { depot: Depot; auth: Auth } | null): express
   }));
 
   api.delete('/livres/:id', abonnee(async (req, moi) => {
-    reservePayante(moi);
     await changerCompte(depot, moi.uid, (c) => {
       if (c.livres.length < 2) throw new Refus(400, 'livres', 'Garde au moins un livre.');
       return { livres: c.livres.filter((l) => l.id !== req.params.id) };
@@ -226,7 +211,7 @@ export function creerApi(firebase: { depot: Depot; auth: Auth } | null): express
   const interviewPossible = (moi: Moi) => {
     if (!moi.payante && moi.compte.derniere && unMoisApres(moi.compte.derniere) > aujourdhui()) throw new Refus(429, 'mois', 'Ta muse revient bientôt.');
   };
-  const livreDe = (moi: Moi, id: unknown) => (moi.payante && moi.compte.livres.find((l) => l.id === id)) || moi.compte.livres[0];
+  const livreDe = (moi: Moi, id: unknown) => moi.compte.livres.find((l) => l.id === id) || moi.compte.livres[0];
 
   api.post('/interview/questions', lire, abonnee(async (req, moi) => {
     const muse = req.body?.muse as ChoixMuse;

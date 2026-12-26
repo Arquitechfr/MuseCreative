@@ -5,7 +5,7 @@ import { CLES, CLES_FORMATS, FORMATS, MOMENTS, MUSES, PLANS } from '../commun/mu
 import { aujourdhui, jourMois } from '../commun/plan';
 import type { CleMuse, Etat, Format, Post } from '../commun/types';
 import { Choix } from '../composants/Champs';
-import Idee from '../composants/Idee';
+import Idee, { enTexte } from '../composants/Idee';
 import Page from '../composants/Page';
 import { useEspace } from '../session';
 
@@ -21,10 +21,6 @@ function Contenu({ post }: { post: Post }) {
   return <div className="post-texte">{post.lignes.map((l, i) => <p key={i}>{l}</p>)}</div>;
 }
 
-const enTexte = (p: Post) => (p.accroche
-  ? [p.titre, p.pourquoi, `Accroche possible : ${p.accroche}`, ...p.lignes.map((l, i) => `${i + 1}. ${l}${p.format === 'Reel' ? ` (à filmer : ${p.plans[i] || PLANS[i]})` : ''}`)].join('\n')
-  : p.lignes.join('\n'));
-
 function Autrement({ post, ouvrir }: { post: Post; ouvrir: (id: string) => void }) {
   const { recharger } = useEspace();
   const [format, setFormat] = useState<Format>(post.format === 'Reel' ? 'Carrousel' : 'Reel');
@@ -33,7 +29,7 @@ function Autrement({ post, ouvrir }: { post: Post; ouvrir: (id: string) => void 
   const [attente, setAttente] = useState(false);
   const creer = async () => {
     setAttente(true);
-    setInfo(`${MUSES[muse].nom} prépare cette version.`);
+    setInfo(`${MUSES[muse].seul} prépare cette version.`);
     try {
       const r = await appel<{ existe?: string; cree?: string }>('POST', `/posts/${post.id}/decliner`, { format, muse });
       if (r.cree) await recharger();
@@ -47,7 +43,7 @@ function Autrement({ post, ouvrir }: { post: Post; ouvrir: (id: string) => void 
     <section className="carte autrement">
       <h3 className="t2" style={{ fontSize: 30 }}>La même idée, autrement</h3>
       <div className="champ"><p className="intitule">Le format</p><Choix nom="Format" valeur={format} changer={setFormat} options={CLES_FORMATS.map((f) => [f, FORMATS[f].un])} /></div>
-      <div className="champ"><p className="intitule">La muse</p><Choix nom="Muse" valeur={muse} changer={setMuse} options={CLES.map((m) => [m, MUSES[m].nom])} /></div>
+      <div className="champ"><p className="intitule">La muse</p><Choix nom="Muse" valeur={muse} changer={setMuse} options={CLES.map((m) => [m, MUSES[m].seul])} /></div>
       <div className="actions"><button className="btn" disabled={attente} onClick={() => void creer()}>Créer cette version</button><p className="petit" aria-live="polite">{info}</p></div>
     </section>
   );
@@ -106,7 +102,7 @@ export default function Posts() {
   const ligne = (p: Post) => (
     <button key={p.id} className={etat.payante ? 'ligne-post haute' : 'ligne-post'} aria-pressed={p.id === post?.id} onClick={() => ouvrir(p.id)}>
       <span className="titre">{p.titre}</span>
-      <span className="detail">{etat.payante ? `${FORMATS[p.format].un}, ${MUSES[p.muse].nom}${p.publie ? ', publiée' : ''}` : p.publie ? 'Publiée' : 'À publier'}</span>
+      <span className="detail">{etat.payante ? `${FORMATS[p.format].un}, ${MUSES[p.muse].seul}${p.publie ? ', publiée' : ''}` : p.publie ? 'Publiée' : 'À publier'}</span>
     </button>
   );
   const source = post && (etat.reponses.find((r) => r.id === post.reponse)?.texte || post.source);

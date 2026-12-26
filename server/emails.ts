@@ -1,6 +1,5 @@
 import { BrevoClient } from '@getbrevo/brevo';
-import { FORMATS } from '../src/commun/muses';
-import type { Format, Post } from '../src/commun/types';
+import type { Post } from '../src/commun/types';
 import { enProduction } from './depot';
 
 export const SITE = (process.env.SITE_URL || 'https://musecreative.fr').replace(/\/$/, '');
@@ -11,7 +10,6 @@ interface Message { a: string; sujet: string; html: string; texte: string; repon
 /** Hors production et sans clé Brevo, les emails sont gardés ici au lieu de partir. */
 export const emailsNonEnvoyes: Message[] = [];
 
-export const emailDisponible = () => !!process.env.BREVO_API_KEY || !enProduction;
 
 export async function envoyer(m: Message): Promise<void> {
   if (!process.env.BREVO_API_KEY) {
@@ -64,24 +62,6 @@ ${(o.posts || []).map(blocPost).join('\n')}
   const posts = (o.posts || []).map((p) => `${p.titre}\n${p.accroche ? `${p.angle}\n${p.pourquoi}\nUne accroche possible : ${p.accroche}\nCe que tu peux raconter :\n` : ''}${p.lignes.map((l, i) => (p.format === 'Texte' && !p.accroche ? l : `${i + 1}. ${l}${p.plans[i] ? `\n   À filmer : ${p.plans[i]}` : ''}`)).join('\n')}`).join('\n\n');
   const texte = [o.titre, o.intro, posts, `${o.suite.titre}\n${o.suite.texte}\n${o.suite.lien}`, o.pied].filter(Boolean).join('\n\n');
   return { html, texte };
-}
-
-const EXPLICATION: Record<Format, string> = {
-  Carrousel: 'Chaque numéro correspond à une image, que tu racontes avec tes mots.',
-  Reel: 'Chaque numéro correspond à un plan, que tu racontes avec tes mots.',
-  Texte: 'Chaque numéro correspond à une partie de ton texte, que tu écris avec tes mots.',
-};
-
-export function emailDecouverte(format: Format, posts: BlocPost[], rappel: boolean) {
-  const nom = FORMATS[format].pluriel;
-  return {
-    sujet: `Tes 3 ${nom} sont là`,
-    ...composer({
-      titre: `Voilà tes 3 ${nom}`, intro: EXPLICATION[format], posts,
-      suite: { titre: 'Continue avec un compte gratuit', texte: "Ta muse t'interroge chaque mois et te trouve 5 nouvelles idées.", bouton: 'Créer mon compte gratuit', lien: `${SITE}/inscription` },
-      pied: `Tu reçois cet email parce que tu as demandé tes idées sur musecreative.fr. ${rappel ? "Ton adresse sera effacée au bout d'une semaine, après un seul rappel." : "Muse n'a pas gardé ton adresse."}`,
-    }),
-  };
 }
 
 export function emailRappel() {

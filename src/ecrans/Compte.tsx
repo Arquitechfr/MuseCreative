@@ -5,22 +5,8 @@ import { jourMois } from '../commun/plan';
 import type { Etat } from '../commun/types';
 import Page from '../composants/Page';
 import { useEspace } from '../session';
-import { Bases, useFiche } from './Livres';
 
 const RAISONS = ["J'ai eu ce qu'il me fallait", 'Les idées ne me parlent pas', "Je n'ai pas le temps", 'Autre chose'];
-
-function MonLivre() {
-  const { etat } = useEspace();
-  const f = useFiche(etat.livres[0]);
-  return (
-    <form className="partie" onSubmit={(e) => { e.preventDefault(); void f.enregistrer(); }}>
-      <h2 className="t2">Ton livre</h2>
-      <Bases f={f} />
-      {f.erreur && <p className="erreur" role="alert">{f.erreur}</p>}
-      <button className="btn plein">{f.garde ? 'Enregistré' : 'Enregistrer'}</button>
-    </form>
-  );
-}
 
 export function Compte() {
   const { etat, setEtat, sortir } = useEspace();
@@ -55,7 +41,6 @@ export function Compte() {
           <p className="petit">{etat.email}</p>
         </div>
         {erreur && <p className="erreur au-centre" role="alert">{erreur}</p>}
-        {!etat.payante && <MonLivre />}
         <section className="partie">
           <h2 className="t2">Tes emails</h2>
           {etat.payante

@@ -3,15 +3,16 @@ import {
 } from 'firebase/auth';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { appel, message } from './api';
-import type { Etat } from './commun/types';
+import type { Etat, EssaiDecouverte } from './commun/types';
 import { auth, googleProvider } from './firebase';
 
-const CLE_ESSAI = 'muse-essai';
+const CLE_ESSAI = 'muse-essai', CLE_IDEES = 'muse-idees';
 /** L'essai découverte reste dans l'onglet, le temps de créer un compte. */
 export const essaiGarde = {
   lire: () => { try { return sessionStorage.getItem(CLE_ESSAI); } catch { return null; } },
-  ecrire: (jeton: string) => { try { sessionStorage.setItem(CLE_ESSAI, jeton); } catch { /* navigation privée : l'essai ne suivra pas */ } },
-  effacer: () => { try { sessionStorage.removeItem(CLE_ESSAI); } catch { /* rien à effacer */ } },
+  contenu: (): EssaiDecouverte | null => { try { return JSON.parse(sessionStorage.getItem(CLE_IDEES) || 'null'); } catch { return null; } },
+  ecrire: (jeton: string, essai: EssaiDecouverte) => { try { sessionStorage.setItem(CLE_ESSAI, jeton); sessionStorage.setItem(CLE_IDEES, JSON.stringify(essai)); } catch { /* navigation privée : l'essai ne suivra pas */ } },
+  effacer: () => { try { sessionStorage.removeItem(CLE_ESSAI); sessionStorage.removeItem(CLE_IDEES); } catch { /* rien à effacer */ } },
 };
 
 interface Session {

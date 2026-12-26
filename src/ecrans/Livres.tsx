@@ -132,8 +132,12 @@ function CarteLivre({ livre }: { livre: Livre }) {
   };
   return (
     <form className="carte livre" onSubmit={(e) => { e.preventDefault(); void f.enregistrer(); }}>
-      <Champ id="univers" label="Son univers" value={f.l.univers} changer={(univers) => f.changer({ univers })} placeholder="Laisse vide si ton livre est un tome unique" autoComplete="off" maxLength={200} />
-      <Complete f={f} />
+      {etat.payante ? (
+        <>
+          <Champ id="univers" label="Son univers" value={f.l.univers} changer={(univers) => f.changer({ univers })} placeholder="Laisse vide si ton livre est un tome unique" autoComplete="off" maxLength={200} />
+          <Complete f={f} />
+        </>
+      ) : <Bases f={f} cote />}
       {(f.erreur || erreur) && <p className="erreur" role="alert">{f.erreur || erreur}</p>}
       <button className="btn plein">{f.garde ? 'Enregistré' : 'Enregistrer'}</button>
       {etat.livres.length > 1 && (sur
@@ -152,7 +156,7 @@ export function MesLivres() {
   const livre = etat.livres.find((l) => l.id === choisi) || etat.livres[0];
   const f = useFiche(etat.livres[0]);
 
-  if (params.has('bienvenue')) {
+  if (params.has('bienvenue') && etat.payante) {
     return (
       <Page sansCompte>
         <main className="contenu centre" style={{ paddingTop: 36 }}>
@@ -184,7 +188,7 @@ export function MesLivres() {
       <main className="contenu" style={{ maxWidth: 1112, gap: 32 }}>
         <div className="titre-page">
           <h1 className="t1">Tes livres</h1>
-          <p className="sous-titre">Range les tomes d'une même histoire dans un univers : ta muse fera le lien entre eux.</p>
+          <p className="sous-titre">{etat.payante ? "Range les tomes d'une même histoire dans un univers : ta muse fera le lien entre eux." : "Ajoute tes livres, puis choisis celui dont tu veux parler à chaque interview."}</p>
         </div>
         <div className="actions" style={{ justifyContent: 'center' }}>
           <Choix nom="Livre" className="choix centre" valeur={livre.id} changer={setChoisi} options={etat.livres.map((l, i) => [l.id, l.titre || `Livre ${i + 1}`])} />

@@ -207,7 +207,7 @@ export default function Interview(p: Props) {
 
   if (ecran === 'preparation' || ecran === 'attente') {
     const ecrit = ecran === 'attente';
-    const qui = muse && muse !== 'Toutes' ? MUSES[muse].nom : '';
+    const qui = muse && muse !== 'Toutes' ? MUSES[muse].seul : '';
     return (
       <Page poussiere nomFond="La Muse">
         <main className="contenu message" aria-live="polite">

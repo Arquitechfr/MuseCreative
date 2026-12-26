@@ -2,26 +2,9 @@ import { useEffect, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { appel, message } from '../api';
 import type { OffrePublique } from '../commun/types';
+import Offres, { PAYANTE } from '../composants/Offres';
 import Page from '../composants/Page';
 import { useEspace, useSession } from '../session';
-
-const COMPARAISON = [
-  ['Interviews', 'Une par mois', 'Quand tu veux'],
-  ['Muses', 'Une par interview', 'Les trois'],
-  ['Réponses gardées', '12', 'Toutes'],
-  ['La même idée, autrement', 'Non', 'Dans un autre format ou avec une autre muse'],
-  ['Ton livre', 'Titre et genre', "Avec ton résumé, ton synopsis et ce qu'il ne faut jamais révéler"],
-  ['Plan de lancement', 'Non', 'Un calendrier construit autour de ta date de sortie'],
-  ['Semaine prête', 'Non', 'Tes idées par email chaque lundi'],
-];
-const AVANTAGES = [
-  'Des interviews quand tu veux, avec une muse ou les trois ensemble.',
-  'Toutes tes réponses gardées, sans limite.',
-  'Chaque idée déclinée dans un autre format ou avec une autre muse.',
-  'Un calendrier construit autour de ta date de sortie.',
-  "Une muse qui connaît ton résumé, ton synopsis et ce qu'il ne faut jamais révéler.",
-  'Tes idées de la semaine par email chaque lundi.',
-];
 
 function useOffre() {
   const [offre, setOffre] = useState<OffrePublique | null>(null);
@@ -62,31 +45,17 @@ export function Offre() {
     <Page retour={() => aller(maison)}>
       <main className="contenu centre" style={{ paddingTop: 64 }}>
         <div className="titre-page">
-          <h1 className="t1">Ta muse, quand tu veux</h1>
-          <p className="sous-titre">Ce qui change quand tu passes à l'offre payante.</p>
+          <h1 className="t1">Choisis comment avancer avec ta muse</h1>
+          <p className="sous-titre">Tu peux commencer gratuitement et changer quand tu veux.</p>
         </div>
-        <section className="carte tableau">
-          <table className="comparaison">
-            <thead><tr><td /><th scope="col">Gratuit</th><th scope="col">Payant</th></tr></thead>
-            <tbody>{COMPARAISON.map(([quoi, gratuit, payant]) => <tr key={quoi}><th scope="row">{quoi}</th><td>{gratuit}</td><td>{payant}</td></tr>)}</tbody>
-          </table>
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, minHeight: 190 }}>
-            {etat?.payante ? <><p className="prix">C'est ton offre</p><button className="btn plein" style={{ maxWidth: 380 }} onClick={() => aller('/mon-espace')}>Retourner dans mon espace</button></>
-              : offre?.ouverte ? (
-                <>
-                  <p className="prix" style={{ fontSize: 34 }}>{offre.prix}</p>
-                  <button className="btn plein" style={{ maxWidth: 380 }} onClick={() => aller(etat ? '/paiement' : '/inscription')}>Passer à l'offre payante</button>
-                  <button className="lien" onClick={() => aller(maison)}>Rester en gratuit</button>
-                </>
-              ) : offre && (
-                <>
-                  <p className="prix" style={{ fontSize: 34 }}>Elle ouvre bientôt</p>
-                  <Prevenir />
-                  <button className="lien" onClick={() => aller(maison)}>Rester en gratuit</button>
-                </>
-              )}
-          </div>
-        </section>
+        <Offres prix={offre?.prix} actions={[
+          !etat && <button className="btn2 plein" onClick={() => aller('/')}>Faire mon interview</button>,
+          !etat ? <button className="btn2 plein" onClick={() => aller('/inscription')}>Créer mon compte gratuit</button> : !etat.payante && <p className="etiquette">Ton offre actuelle</p>,
+          etat?.payante ? <p className="etiquette">Ton offre actuelle</p>
+            : offre?.ouverte ? <button className="btn plein" onClick={() => aller(etat ? '/paiement' : '/inscription')}>Passer à Premium</button>
+              : offre && <Prevenir />,
+        ]} />
+        {etat && <button className="lien" onClick={() => aller(maison)}>Retourner dans mon espace</button>}
       </main>
     </Page>
   );
@@ -113,11 +82,11 @@ export function Paiement() {
     <Page retour={() => aller('/offre')}>
       <main className="contenu centre" style={{ paddingTop: 56, gap: 36 }}>
         <div className="titre-page">
-          <h1 className="t1">Ta muse, quand tu veux</h1>
+          <h1 className="t1">Passe de l'inspiration à la stratégie</h1>
           <p className="sous-titre">Tout ce que tu as déjà écrit est gardé.</p>
         </div>
         <section className="carte livre">
-          <ul className="avantages">{AVANTAGES.map((a) => <li key={a}>{a}</li>)}</ul>
+          <ul className="avantages">{PAYANTE.map((a) => <li key={a}>{a}</li>)}</ul>
           <p className="prix">{offre?.prix}</p>
           {erreur && <p className="erreur" role="alert">{erreur}</p>}
           <button className="btn moyen" disabled={attente || !offre} onClick={() => void payer()}>{attente ? 'Un instant' : 'Continuer vers le paiement'}</button>

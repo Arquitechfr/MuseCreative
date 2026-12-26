@@ -181,10 +181,8 @@ button:disabled { cursor: default; opacity: .55; }
 .carte.invitation .moyen { max-width: 340px; min-height: 52px; font-size: 15px; margin-top: 6px; }
 .carte.saisie { max-width: 1000px; padding: clamp(36px, 5vw, 64px) clamp(20px, 12vw, 170px) 48px; gap: 20px; }
 .carte.interview { position: relative; isolation: isolate; overflow: hidden; padding: clamp(34px, 5vw, 60px) clamp(20px, 9vw, 130px) 44px; }
-.carte.email { max-width: 900px; align-items: stretch; padding: clamp(26px, 5vw, 64px) clamp(22px, 8vw, 110px); gap: 18px; }
-.carte.suite { max-width: 1080px; padding: clamp(38px, 6vw, 72px) clamp(22px, 8vw, 90px) 40px; text-align: center; gap: 18px; }
+.carte.suite { align-self: center; max-width: 1080px; padding: clamp(38px, 6vw, 72px) clamp(22px, 8vw, 90px) 40px; text-align: center; gap: 18px; }
 .carte.livre { max-width: 1080px; padding: clamp(36px, 5vw, 60px) clamp(20px, 8vw, 110px) 48px; gap: 26px; }
-.carte.tableau { max-width: 1120px; align-items: stretch; padding: clamp(22px, 5vw, 68px); gap: 30px; }
 .carte.mois { align-items: stretch; padding: clamp(16px, 3vw, 36px); gap: 22px; }
 .carte.autrement { align-items: stretch; padding: clamp(22px, 3vw, 34px); gap: 18px; background: #fff; box-shadow: inset 0 0 0 1.5px #c9a86a; }
 .encart { width: 100%; padding: 24px 28px; border-radius: 16px; background: rgba(255, 255, 255, .72); box-shadow: inset 0 0 0 1px var(--filet); display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
@@ -300,13 +298,16 @@ textarea.zone.precision { min-height: 180px; border-radius: 14px; padding: 18px 
 .agenda strong { display: block; font-size: 16px; font-weight: 600; }
 
 /* Offre et compte */
-.comparaison { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.5; text-align: left; }
-.comparaison thead th { padding: 0 8px 12px; font-family: var(--serif); font-weight: 500; font-size: 24px; }
-.comparaison thead th:last-child { color: var(--or-fonce); }
-.comparaison tbody tr { border-top: 1px solid var(--filet); }
-.comparaison tbody th { width: 34%; padding: 14px 8px 14px 0; font-weight: 600; vertical-align: top; }
-.comparaison td { padding: 14px 8px; vertical-align: top; }
-.comparaison td:nth-child(2) { width: 26%; color: var(--doux); }
+.offres { width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr)); gap: 22px; text-align: left; }
+.offre { background: rgba(255, 255, 255, .78); border-radius: 18px; box-shadow: inset 0 0 0 1px var(--filet); padding: 32px 28px; display: flex; flex-direction: column; gap: 14px; }
+.offre.premium { background: #fff; box-shadow: 0 30px 60px -34px rgba(143, 114, 66, .5), inset 0 0 0 1.5px #c9a86a; }
+.offre .t2 { font-size: 31px; line-height: 1.08; min-height: 2.16em; text-wrap: balance; }
+.offre .prix { text-align: left; font-size: 34px; }
+.offre > .petit { min-height: 3em; }
+.offre ul { list-style: none; padding: 0; }
+.offre li { padding: 11px 0; border-top: 1px solid var(--filet); font-size: 15px; line-height: 1.5; color: var(--texte); }
+.offre .bas { margin-top: auto; padding-top: 10px; }
+.offre .bas a { text-align: center; }
 .avantages { width: 100%; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr)); gap: 0 44px; }
 .avantages li { padding: 16px 0; border-bottom: 1px solid var(--filet); font-size: 16px; line-height: 1.55; color: var(--texte); }
 .prix { font-family: var(--serif); font-weight: 500; font-size: 40px; line-height: 1.1; text-align: center; }
@@ -331,7 +332,7 @@ textarea.zone.precision { min-height: 180px; border-radius: 14px; padding: 18px 
   .vignettes li { min-height: 150px; }
   .livre-exemple > .petit { min-height: 0; }
   .liste { order: 2; }
-  .comparaison { font-size: 14px; }
+  .offre .t2, .offre > .petit { min-height: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .arche, .btn, .btn2 { transition: none; }
@@ -341,3 +342,4 @@ textarea.zone.precision { min-height: 180px; border-radius: 14px; padding: 18px 
   .passage::before, .carte.trouve { opacity: 1; transform: none; }
   .t1.accueil { animation: none; background: none; color: var(--encre); }
 }
+.deux-colonnes.essai .liste { order: 0; }

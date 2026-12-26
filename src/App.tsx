@@ -58,7 +58,7 @@ export default function App() {
       <Route path="/mes-posts" element={<Prive><Posts /></Prive>} />
       <Route path="/mes-reponses" element={<Prive><Reponses /></Prive>} />
       <Route path="/calendrier" element={<Prive payante><Calendrier /></Prive>} />
-      <Route path="/mes-livres" element={<Prive payante><MesLivres /></Prive>} />
+      <Route path="/mes-livres" element={<Prive><MesLivres /></Prive>} />
       <Route path="/offre" element={<Offre />} />
       <Route path="/paiement" element={<Prive><Paiement /></Prive>} />
       <Route path="/compte" element={<Prive><Compte /></Prive>} />

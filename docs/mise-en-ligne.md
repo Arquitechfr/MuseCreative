@@ -29,7 +29,7 @@ Publier ces règles juste après la mise en ligne : l'ancienne version du site l
 
 ## 2. Fusionner sur `main`
 
-Coolify construit et déploie. Contrôler ensuite : une interview sans compte avec réception de l'email, la création d'un compte juste après, une interview gratuite, puis le compte d'une testeuse.
+Coolify construit et déploie. Contrôler ensuite : une interview sans compte avec ses 3 idées à l'écran, la création d'un compte juste après, une interview gratuite, puis le compte d'une testeuse.
 
 ## 3. Plus tard, pour ouvrir le paiement
 
