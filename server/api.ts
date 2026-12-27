@@ -200,12 +200,12 @@ export function creerApi(firebase: { depot: Depot; auth: Auth } | null): express
     const nom = texte(req.query.nom, 150);
     const contenu = await lireSynopsis(nom, Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0));
     await depot.ecrire(`${cheminCompte(moi.uid)}/synopsis/${req.params.id}`, { texte: contenu });
-    await nommerSynopsis(moi.uid, req.params.id, nom);
+    await nommerSynopsis(moi.uid, String(req.params.id), nom);
   }));
 
   api.delete('/livres/:id/synopsis', abonnee(async (req, moi) => {
     await depot.supprimer(`${cheminCompte(moi.uid)}/synopsis/${req.params.id}`);
-    await nommerSynopsis(moi.uid, req.params.id, '');
+    await nommerSynopsis(moi.uid, String(req.params.id), '');
   }));
 
   const interviewPossible = (moi: Moi) => {
