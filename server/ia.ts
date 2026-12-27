@@ -194,12 +194,12 @@ function verifier(posts: any[], sources: string[]): Candidate[] {
         pourquoi: nettoyer(p?.pourquoi, 340),
         accroche: nettoyer(p?.accroche, 200),
         lignes,
-        realisation: nettoyer(p?.realisation, 360),
+        realisation: nettoyer(p?.realisation, 360).replace(/\bFilm(?=-toi| (?:tes?|ton|ta|une?|les?|la|à)\b)/g, 'Filme'),
         plans: [],
         moment: [0, 1, 2].includes(p?.moment) ? p.moment : 0,
         reponse: trouvee >= 0 ? trouvee : annoncee,
       };
-      return { ...idee, doute: (trouvee < 0 ? 1 : 0) + ([idee.pourquoi, ...lignes, idee.realisation].some((t) => VOUVOIE.test(t)) ? 1 : 0) };
+      return { ...idee, doute: (trouvee < 0 ? 1 : 0) + ([idee.pourquoi, ...lignes, idee.realisation].some((t) => VOUVOIE.test(t)) ? 1 : 0) + (/\b(armes?|pistolet|revolver|couteau|sang)\b/i.test(idee.realisation) ? 1 : 0) };
     })
     .filter((p) => p.titre && p.pourquoi && p.accroche && p.realisation && p.lignes.length >= 2);
 }
@@ -292,7 +292,7 @@ export function choisir<T extends { doute: number; reponse: number; angle: Angle
 
 export const iaDisponible = () => !!process.env.SCALEWAY_API_KEY || !enProduction;
 
-export async function ecrirePosts(o: { nombre: number; format: Format; reponses: ReponseDonnee[]; livre: ContexteLivre; memoire?: ReponseDonnee[]; suivi?: object }): Promise<PostEcrit[]> {
+export async function ecrirePosts(o: { nombre: number; format: Format; reponses: ReponseDonnee[]; livre: ContexteLivre; memoire?: ReponseDonnee[] }): Promise<PostEcrit[]> {
   if (!process.env.SCALEWAY_API_KEY) return simuler(o.nombre, o.format, o.reponses);
   const tons = [...new Set(o.reponses.map((r) => r.muse))];
   const consigneTon = tons.length === 1
@@ -313,7 +313,6 @@ export async function ecrirePosts(o: { nombre: number; format: Format; reponses:
     const tous = [...secrets, ...(o.livre.secret ? [o.livre.secret] : [])];
     const avis = await relire(candidates, tous, contexte), gardees = choisir(candidates, avis, o.nombre, tous);
     console.log(`Idées : ${candidates.length} trouvées, ${avis.length} relues, ${gardees.length} gardées, ${secrets.length} phrases secrètes retirées`);
-    if (o.suivi) Object.assign(o.suivi, { trouvees: candidates.length, relues: avis.length, inventees: avis.filter((a) => a.fait_invente).length, generales: avis.filter((a) => a.trop_general).length, secrets: secrets.length });
     return gardees;
   };
   const gardees = await deuxFois(() => chercher());

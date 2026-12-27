@@ -61,9 +61,8 @@ export function creerApi(firebase: { depot: Depot; auth: Auth } | null): express
       throw new Refus(429, 'limite', 'Ta muse a beaucoup travaillé aujourd\'hui. Reviens demain, ou crée ton compte gratuit.');
     }
     const genre: Genre | undefined = CLES_GENRES.includes(req.body?.genre) ? req.body.genre : undefined;
-    const suivi = {};
-    const posts = await ecrirePosts({ nombre: 3, format, reponses, suivi, livre: { genre: genre && genre !== 'autre' ? GENRES[genre] : undefined } });
-    return { jeton: signer({ genre, format, reponses, posts } satisfies Essai), posts, suivi };
+    const posts = await ecrirePosts({ nombre: 3, format, reponses, livre: { genre: genre && genre !== 'autre' ? GENRES[genre] : undefined } });
+    return { jeton: signer({ genre, format, reponses, posts } satisfies Essai), posts };
   }));
 
   // Après chaque réponse, la muse décide si une précision vaut la peine. Au-delà des limites, l'interview continue sans elle.
