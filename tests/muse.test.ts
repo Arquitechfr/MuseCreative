@@ -161,8 +161,8 @@ test('l’appel à l’IA : consignes, secrets écartés, source retrouvée, rel
   const bon = (o = {}) => ({ titre: 'Il ment', angle: 'Polémique', pourquoi: 'p', accroche: 'a \u2014 b', lignes: ['Un \u2014 deux', 'b'], realisation: 'r', moment: 1, reponse: 9, citation: 'Il a caché la lettre', ...o });
   const avis = (numero: number, o = {}) => ({ numero, revele_un_secret: false, fait_invente: false, trop_general: false, double_de: 0, note: 4, ...o });
   const contenus: object[] = [
-    { secrets: [], reperes: [], posts: [bon()] },
-    { secrets: ['la mère'], reperes: [], posts: [bon({ titre: 'Secret' }), bon({ titre: 'Double' }), bon({ titre: 'Un' }), bon({ titre: 'Deux', reponse: 1 }), bon({ titre: 'Trois', lignes: ['Présentez-le', 'b'] })] },
+    { secrets: [], reperes: [], posts: [] },
+    { secrets: ['la mère retrouvée'], reperes: [], posts: [bon({ titre: 'Secret', pourquoi: 'sa mère' }), bon({ titre: 'Double' }), bon({ titre: 'Un' }), bon({ titre: 'Deux', reponse: 1 }), bon({ titre: 'Trois', lignes: ['Présentez-le', 'b'] })] },
     { avis: [avis(1, { revele_un_secret: true, note: 5 }), avis(2, { trop_general: true, fait_invente: true, note: 1 }), avis(3), avis(4), avis(5)] },
     { decouverte: 'd', manque: 'm', utile: true, relance: 'Pourquoi il la cache ?' },
     { decouverte: 'd', manque: '', utile: false, relance: '' },
@@ -183,10 +183,11 @@ test('l’appel à l’IA : consignes, secrets écartés, source retrouvée, rel
   assert.match(demandes[0].messages[1].content, /JAMAIS RÉVÉLER.*la fin/);
   assert.match(demandes[0].messages[1].content, /déjà dit/);
   assert.equal(demandes[0].messages[1].content.match(/<\/reponse>/g).length, 3, 'une réponse ne peut pas fermer sa balise');
-  const question = { muse: 'Amie' as const, question: 'q', texte: 'Il ment.', avant: [], format: 'Reel' as const };
+  const question = { muse: 'Amie' as const, question: 'q', texte: 'Il ment à tout le monde depuis le premier chapitre.', avant: [], format: 'Reel' as const };
   assert.deepEqual(await relancer(question), { decide: true, relance: 'Pourquoi il la cache\u00a0?' });
   assert.deepEqual(await relancer(question), { decide: true });
   assert.deepEqual(await relancer(question), { decide: true }, 'sans avis, pas de relance');
+  assert.deepEqual(await relancer({ ...question, texte: 'Le père.' }), { decide: false }, 'une réponse de deux mots garde la relance toute prête');
   const q = await preparerQuestions({ muse: 'Amie', livre: {}, reponses: r, dejaPosees: [] });
   assert.ok(q.length >= 5, 'si l’IA échoue, la muse garde ses questions toutes prêtes');
 });
