@@ -1,4 +1,11 @@
 import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { generateKeyPairSync } from 'node:crypto';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { test } from 'node:test';
 import type { Post } from '../src/commun/types';
 import { questionsPretes } from '../src/commun/muses';
@@ -14,6 +21,71 @@ import { passerEnRevue } from '../server/taches';
 const lundi = Date.UTC(2027, 0, 4);
 const post = (o: Partial<Post>): Post => ({ id: Math.random().toString(), livre: 'l1', interview: '1', essai: false, date: 1, ordre: 0, titre: 'A', lignes: ['a', 'b', 'c', 'd'], plans: [], moment: 0, format: 'Carrousel', muse: 'Amie', reponse: 'r', source: 's', publie: false, ...o });
 const compte = (o: Partial<Compte>): Compte => ({ prenom: 'J', email: 'j@ex.fr', cree: 0, payante: true, livres: [{ id: 'l1', univers: '', titre: 'T', genre: '', etape: 0, sortie: '2027-02-12', resume: '', secret: '', synopsisNom: '' }], semaine: false, prevenir: false, essaiRecu: false, derniere: 0, jour: 0, questions: 0, appels: 0, stripeClient: '', stripeAbonnement: '', finLe: 0, semaineEnvoyee: 0, retourAnnonce: 0, ...o });
+
+const portLibre = async () => {
+  const serveur = createServer();
+  await new Promise<void>((resolve) => serveur.listen(0, '127.0.0.1', resolve));
+  const port = (serveur.address() as AddressInfo).port;
+  await new Promise<void>((resolve, reject) => serveur.close((erreur) => erreur ? reject(erreur) : resolve()));
+  return port;
+};
+
+const attendre = async (faire: () => Promise<boolean>) => {
+  for (let i = 0; i < 50; i++) {
+    if (await faire()) return true;
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+  return false;
+};
+
+test('la production sert l’accueil à la racine et les routes du navigateur', async (t) => {
+  const repertoire = await mkdtemp(path.join(tmpdir(), 'muse-prod-'));
+  const enfants: ReturnType<typeof spawn>[] = [];
+  t.after(async () => {
+    for (const enfant of enfants) enfant.kill();
+    await rm(repertoire, { recursive: true, force: true });
+  });
+  const dist = path.join(repertoire, 'dist');
+  await mkdir(path.join(dist, 'assets'), { recursive: true });
+  await writeFile(path.join(dist, 'index.html'), '<!doctype html><title>Muse test</title>');
+
+  const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
+  const firebase = JSON.stringify({
+    type: 'service_account',
+    project_id: 'demo-muse',
+    private_key_id: 'essai',
+    private_key: privateKey.export({ type: 'pkcs8', format: 'pem' }),
+    client_email: 'essai@demo-muse.iam.gserviceaccount.com',
+    client_id: '1',
+  });
+  const port = await portLibre();
+  const racine = process.cwd();
+  const enfant = spawn(process.execPath, [path.join(racine, 'node_modules/tsx/dist/cli.mjs'), path.join(racine, 'server.ts')], {
+    cwd: repertoire,
+    env: { ...process.env, NODE_ENV: 'production', PORT: String(port), SCALEWAY_API_KEY: 'essai', BREVO_API_KEY: 'essai', FIREBASE_SERVICE_ACCOUNT: firebase },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  enfants.push(enfant);
+  let journal = '';
+  enfant.stdout.on('data', (d) => journal += d);
+  enfant.stderr.on('data', (d) => journal += d);
+
+  const base = `http://127.0.0.1:${port}`;
+  const pret = await attendre(async () => {
+    try {
+      return (await fetch(`${base}/api/health`)).status === 200;
+    } catch {
+      return false;
+    }
+  });
+  assert.equal(pret, true, journal);
+  for (const chemin of ['/', '/connexion', '/livres/un-livre']) {
+    const r = await fetch(base + chemin);
+    const corps = await r.text();
+    assert.equal(r.status, 200, `${chemin}: ${corps.slice(0, 120)}\n${journal}`);
+    assert.match(corps, /Muse test/);
+  }
+});
 
 test('un mois après, même en fin de mois et pour le changement d’année', () => {
   assert.equal(unMoisApres(Date.UTC(2026, 11, 23, 12)), Date.UTC(2027, 0, 23));

@@ -47,7 +47,7 @@ async function startServer() {
     app.get(['/server.cjs', '/server.cjs.map'], (_req, res) => void res.status(403).end());
     app.use('/assets', express.static(path.join(dist, 'assets'), { maxAge: '1y', immutable: true, fallthrough: false }));
     app.use(express.static(dist, { maxAge: '1h', index: false }));
-    app.get('/*splat', (_req, res) => {
+    app.get('/{*splat}', (_req, res) => {
       res.setHeader('Cache-Control', 'no-cache');
       res.sendFile(path.join(dist, 'index.html'));
     });
