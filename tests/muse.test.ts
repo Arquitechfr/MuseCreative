@@ -159,7 +159,7 @@ test('l’appel à l’IA : consignes, secrets écartés, source retrouvée, rel
   t.after(() => delete process.env.SCALEWAY_API_KEY);
   const demandes: any[] = [];
   const bon = (o = {}) => ({ titre: 'Il ment', angle: 'Polémique', pourquoi: 'p', accroche: 'a \u2014 b', lignes: ['Un \u2014 deux', 'b'], realisation: 'r', moment: 1, reponse: 9, citation: 'Il a caché la lettre', ...o });
-  const avis = (numero: number, o = {}) => ({ numero, revele_un_secret: false, fait_invente: false, trop_general: false, double_de: 0, note: 4, ...o });
+  const avis = (numero: number, o = {}) => ({ numero, revele_un_secret: false, fait_invente: false, trop_general: false, mal_ecrit: false, double_de: 0, note: 4, ...o });
   const contenus: object[] = [
     { secrets: [], reperes: [], posts: [] },
     { secrets: ['la mère retrouvée'], reperes: [], posts: [bon({ titre: 'Secret', pourquoi: 'sa mère' }), bon({ titre: 'Double' }), bon({ titre: 'Un' }), bon({ titre: 'Deux', reponse: 1 }), bon({ titre: 'Trois', lignes: ['Présentez-le', 'b'] })] },

@@ -80,6 +80,7 @@ export default function Interview(p: Props) {
       setPassees([]);
       setReponses(VIDE);
       setPrecisions(VIDE);
+      setRelances(VIDE);
       aller('question', 0);
     } catch (e) {
       setMuse(null);
@@ -108,7 +109,9 @@ export default function Interview(p: Props) {
     setErreur('');
     setLecture(true);
     let relance = t.length < COURTE ? q.relance : '';
-    try {
+    // Une seule relance sur une réponse déjà développée : au-delà, l'interview deviendrait pesante.
+    const dejaRelancee = t.length >= COURTE && relances.some((x, i) => i !== n && x);
+    if (!dejaRelancee) try {
       const avant = ordre.slice(0, n).map((o, i) => ({ question: liste[o].question, texte: `${reponses[i]} ${precisions[i]}`.trim() }));
       const d = await appel<{ decide: boolean; relance?: string }>('POST', '/relance', { muse: q.muse, question: q.question, texte: t, avant, format, genre: genre || undefined });
       if (d.decide) relance = d.relance || '';
@@ -118,6 +121,7 @@ export default function Interview(p: Props) {
       setRelances(remplacer(relances, relance));
       return aller('relance');
     }
+    setRelances(remplacer(relances, ''));
     const pr = remplacer(precisions, '');
     setPrecisions(pr);
     continuer(pr);
