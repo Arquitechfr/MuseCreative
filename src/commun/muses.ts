@@ -10,8 +10,8 @@ export const MUSES: Record<CleMuse, { nom: string; seul: string; role: string; a
 };
 
 export const FORMATS: Record<Format, { nom: string; un: string; detail: string; pluriel: string; complet: string }> = {
-  Carrousel: { nom: 'Des carrousels', un: 'Carrousel', detail: 'Plusieurs images à faire défiler, avec peu de texte sur chacune.', pluriel: 'idées de carrousels', complet: 'Pour un carrousel de 4 images' },
-  Reel: { nom: 'Des reels', un: 'Reel', detail: 'De courtes vidéos, avec ou sans ton visage.', pluriel: 'idées de reels', complet: 'Pour un reel de 4 plans, sans te montrer' },
+  Carrousel: { nom: 'Des carrousels', un: 'Carrousel', detail: 'Plusieurs images à faire défiler, avec peu de texte sur chacune.', pluriel: 'idées de carrousels', complet: 'Pour un carrousel' },
+  Reel: { nom: 'Des reels', un: 'Reel', detail: 'De courtes vidéos, avec ou sans ton visage.', pluriel: 'idées de reels', complet: 'Pour un reel, sans te montrer' },
   Texte: { nom: 'Du texte', un: 'Post texte', detail: 'Des posts à lire, pour Threads ou Facebook par exemple.', pluriel: 'idées de posts', complet: 'Pour un post texte' },
 };
 export const CLES_FORMATS = Object.keys(FORMATS) as Format[];

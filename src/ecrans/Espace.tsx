@@ -44,7 +44,7 @@ export function Accueil() {
             ) : (
               <p className="courant">{etat.reponses.length ? 'Elle a relu tes réponses et part de là. ' : 'Réponds-lui comme tu parlerais à une amie. '}Tu repars avec 5{'\u00a0'}idées de posts.</p>
             )}
-            <button className="btn moyen" onClick={() => aller('/interview?livre=' + actuel.id)}>Commencer l'interview</button>
+            <button className="btn moyen" onClick={() => aller('/interview?livre=' + actuel.id)}>Invoque ta muse</button>
             {!etat.payante && <p className="petit">Une interview par mois avec le compte gratuit.</p>}
           </section>
         )}
@@ -75,7 +75,7 @@ export function MonInterview() {
       nombre={5}
       trio={etat.payante}
       noteIA={etat.payante ? "L'IA ne lit que tes réponses et ce que tu as dit de ton livre." : "L'IA ne lit que tes réponses, celle-ci et les précédentes."}
-      questions={async (muse) => (await appel<{ questions: QuestionPosee[] }>('POST', '/interview/questions', { muse, livre })).questions}
+      questions={async (muse, _genre, format) => (await appel<{ questions: QuestionPosee[] }>('POST', '/interview/questions', { format, muse, livre })).questions}
       terminer={async (format, reponses) => {
         const e = await appel<Etat>('POST', '/interview/posts', { format, reponses, livre });
         aller('/mes-posts?neuf=' + format, { replace: true });

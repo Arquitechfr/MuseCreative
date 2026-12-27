@@ -9,7 +9,10 @@ export const GENRES: Record<Genre, string> = {
   historique: 'Romance historique',
   suspense: 'Romance à suspense',
   romance: 'Une autre romance',
-  autre: 'Un autre genre que la romance',
+  fantasy: 'Fantasy',
+  thriller: 'Thriller ou policier',
+  cosy: 'Cosy mystery',
+  autre: 'Un autre genre',
 };
 export const CLES_GENRES = Object.keys(GENRES) as Genre[];
 
@@ -19,9 +22,11 @@ export function genreDe(texte = ''): Genre {
   const exact = CLES_GENRES.find((g) => GENRES[g].toLowerCase() === texte.trim().toLowerCase());
   if (exact) return exact;
   if (/dark|mafia/.test(t)) return 'dark';
-  if (/romantasy|fantasy|fantastique|paranormal/.test(t)) return 'romantasy';
+  if (/cosy|cozy/.test(t)) return 'cosy';
+  if (/romantasy|paranormal/.test(t) || (/romance/.test(t) && /fantas/.test(t))) return 'romantasy';
+  if (/fantas/.test(t)) return 'fantasy';
   if (/histori|regence|medieval/.test(t)) return 'historique';
-  if (/suspense|thriller|policier/.test(t)) return 'suspense';
+  if (/suspense|thriller|policier|polar/.test(t)) return /romance|romantique|romantic/.test(t) ? 'suspense' : 'thriller';
   if (/contemporain|new adult|comedie/.test(t)) return 'contemporaine';
   return /romance|sentimental/.test(t) ? 'romance' : 'autre';
 }
@@ -29,24 +34,24 @@ export function genreDe(texte = ''): Genre {
 /** Valables pour n'importe quel livre : elles ne supposent ni couple, ni héroïne, ni intrigue précise. */
 export const COMMUNES: Record<CleMuse, Paire[]> = {
   Amie: [
-    ['Si je devais craquer pour un seul de tes personnages, ce serait lequel ?', "Qu'est-ce qu'il fait, concrètement, pour que je craque ?"],
+    ["Qu'est-ce que je vais comprendre sur ton personnage principal bien avant lui ?", "Il y a une scène où ça crève les yeux ?"],
+    ["Quel personnage a l'air sûr de lui alors qu'il ne l'est pas du tout ?", "Qu'est-ce qui le trahit ?"],
     ["Quelle scène t'a fait quelque chose en l'écrivant ?", 'Tu ressentais quoi ?'],
-    ['Tes personnages viennent dîner chez moi. Il se passe quoi ?', 'Qui fait une gaffe en premier ?'],
     ["Quelle réplique de ton livre tu aurais aimé qu'on te dise en vrai ?", 'Qui la dit, et à quel moment ?'],
     ["C'est quoi la pire décision prise dans ton livre ?", "La personne qui l'a prise la regrette ?"],
   ],
   Ennemie: [
-    ["Pourquoi je lirais ton livre plutôt qu'un autre ?", 'Quelle scène me le prouverait ?'],
-    ["Résume-moi ton livre en une phrase, et ne m'endors pas.", "Trop sage. Qu'est-ce qui dérange, dedans ?"],
+    ["Qu'est-ce que ton livre refuse de faire, alors que tous les autres du genre le font ?", 'Montre-moi où ça se voit.'],
+    ['Quel personnage dit une chose et fait exactement le contraire ?', "Et quelqu'un le lui fait remarquer ?"],
     ['Quel personnage tes lectrices vont détester, et elles auront raison ?', 'Il a fait quoi de pire ?'],
     ["Quel cliché tu as gardé en l'assumant ?", 'Et tu en as fait quoi de différent ?'],
     ['À quel moment ton personnage principal se ment à lui-même ?', "Et personne autour de lui ne s'en rend compte ?"],
   ],
   Neutre: [
+    ["Qu'est-ce que deux de tes personnages n'arrivent pas à se dire, alors que cela changerait tout ?", "Qu'est-ce qui les retient ?"],
+    ["Quel choix de ton livre n'a pas de bonne réponse ?", 'Que perd ton personnage dans chaque cas ?'],
     ["Quelle promesse ton personnage s'est-il faite avant le début de l'histoire ?", "Qu'est-ce qui pourrait la lui faire rompre ?"],
-    ['Quelle phrase de ton livre le résume le mieux ?', 'Qui la prononce, et dans quelle situation ?'],
-    ["D'où vient l'idée de ce livre ?", 'Te souviens-tu du moment précis ?'],
-    ['Quel lieu de ton histoire connais-tu par cœur ?', "Que s'y passe-t-il d'important ?"],
+    ['Quelle émotion veux-tu laisser à tes lectrices en refermant ton livre ?', 'Quelle scène la prépare ?'],
     ["Quel personnage t'a donné le plus de mal ?", "Qu'as-tu fini par comprendre de lui ?"],
   ],
 };
@@ -135,6 +140,57 @@ export const PAR_GENRE: Partial<Record<Genre, Record<CleMuse, Paire[]>>> = {
       ['Que cherche ton personnage principal, et que fuit-il ?', "Lequel des deux l'emporte ?"],
       ["Quel secret pèse sur l'histoire, sans me le révéler ?", 'Qui en souffre le plus ?'],
       ['À quel moment la confiance devient-elle possible entre eux ?', "Qu'est-ce qui a failli l'empêcher ?"],
+    ],
+  },
+  fantasy: {
+    Amie: [
+      ["Je me réveille dans ton univers demain matin. Qu'est-ce qui m'arrive ?", 'Et je survis combien de temps ?'],
+      ["Quel pouvoir de ton livre a l'air génial jusqu'à ce qu'on en connaisse le prix ?", 'Qui le paie, dans ton histoire ?'],
+      ['Quel lien familial ou quelle amitié compte plus que la quête elle-même ?', 'Il est mis à l\'épreuve quand ?'],
+    ],
+    Ennemie: [
+      ["Des mondes à sauver, j'en ai vu cent. Pourquoi celui-ci mérite de l'être ?", 'Qui, dedans, pense le contraire ?'],
+      ["Ton antagoniste a raison sur quel point ?", "Et ton personnage principal l'admet ?"],
+      ['Enlève la magie. Quel conflit reste entre tes personnages ?', "Et la magie l'aggrave comment ?"],
+    ],
+    Neutre: [
+      ['Quelle règle de ton univers pèse le plus sur tes personnages ?', "Qui l'a déjà brisée, et à quel prix ?"],
+      ["Que faudrait-il que ton personnage sacrifie pour obtenir ce qu'il veut ?", 'À quel moment le comprend-il ?'],
+      ["Qu'est-ce que tout le monde croit dans ton univers, et qui est faux ou incomplet ?", 'Sans me révéler la vérité, qui a intérêt à ce que cela dure ?'],
+    ],
+  },
+  thriller: {
+    Amie: [
+      ['Quel détail banal de ton livre va me rendre parano dans la vraie vie ?', 'Il apparaît dans quelle scène ?'],
+      ["Enfermée avec un seul de tes personnages, j'ai intérêt à ce que ce soit lequel ?", 'Et lequel je devrais fuir ?'],
+      ["Qu'est-ce que ton personnage cache à ceux qu'il aime pendant qu'il cherche la vérité ?", 'Et ça lui coûte quoi ?'],
+    ],
+    Ennemie: [
+      ["Pourquoi ton personnage n'abandonne pas, alors que ce serait plus raisonnable ?", "Ça, c'est l'excuse. Et la vraie raison ?"],
+      ['Jusqu\'où ton personnage principal est prêt à mal agir pour avoir raison ?', 'Et à quel moment il franchit la ligne ?'],
+      ['À qui je ferai confiance trop vite, sans que tu me dises pourquoi ?', "Qu'est-ce qui me rassure chez cette personne ?"],
+    ],
+    Neutre: [
+      ['Quelle question ton livre pose-t-il sur la justice ou la culpabilité ?', "Dans quelle scène la sent-on, sans dévoiler l'enquête ?"],
+      ["Quelle blessure personnelle rend cette affaire différente des autres pour ton personnage ?", 'Comment le voit-on dans son comportement ?'],
+      ['Quel lieu de ton histoire met mal à l\'aise, et pourquoi ?', "Que s'y passe-t-il en apparence ?"],
+    ],
+  },
+  cosy: {
+    Amie: [
+      ["Je m'installe dans ton village demain. Qui vient sonner chez moi en premier, et pour savoir quoi ?", 'Et je devrais lui ouvrir ?'],
+      ["Quelle qualité agaçante fait de ton enquêtrice ou de ton enquêteur quelqu'un de redoutable ?", 'Elle sert dans quelle scène ?'],
+      ["Quel rituel, quel plat ou quel lieu de ton livre donne envie d'y rester malgré le crime ?", "Et qu'est-ce qui cloche dans ce décor ?"],
+    ],
+    Ennemie: [
+      ['Pourquoi ton personnage se mêle d\'une enquête qui ne le regarde pas ?', "Et s'il se trompait de coupable, il ferait quoi ?"],
+      ['Quel habitant paraît le plus gentil, et pourquoi je devrais m\'en méfier ou non ?', 'Sans me donner la solution, bien sûr.'],
+      ["Tout le monde se connaît, et personne n'a rien vu. Qu'est-ce qu'ils préfèrent taire ?", 'Ils se protègent, ou ils protègent quelqu\'un ?'],
+    ],
+    Neutre: [
+      ["Qu'est-ce que le crime révèle de cette petite communauté ?", 'Qui en est le plus bouleversé ?'],
+      ["Que cherche vraiment ton personnage, en dehors de la solution de l'enquête ?", "Qui l'a compris avant lui ?"],
+      ['Quelle vieille rancune continue de diviser les habitants ?', 'Comment se manifeste-t-elle au quotidien ?'],
     ],
   },
 };

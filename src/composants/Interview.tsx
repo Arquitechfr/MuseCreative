@@ -1,5 +1,5 @@
 import { useEffect, useState, type PointerEvent } from 'react';
-import { Erreur } from '../api';
+import { Erreur, appel } from '../api';
 import { CLES, CLES_FORMATS, FORMATS, MUSES } from '../commun/muses';
 import { CLES_GENRES, GENRES } from '../commun/questions';
 import type { ChoixMuse, Format, Genre, QuestionPosee, ReponseDonnee } from '../commun/types';
@@ -14,7 +14,7 @@ interface Props {
   noteIA: string;
   /** Sans compte, le genre du livre est demandé avant la muse. */
   avecGenre?: boolean;
-  questions: (muse: ChoixMuse, genre: Genre) => QuestionPosee[] | Promise<QuestionPosee[]>;
+  questions: (muse: ChoixMuse, genre: Genre, format: Format) => QuestionPosee[] | Promise<QuestionPosee[]>;
   terminer: (format: Format, reponses: ReponseDonnee[], genre: Genre) => Promise<void>;
   sortir?: () => void;
   versPosts?: () => void;
@@ -42,6 +42,9 @@ export default function Interview(p: Props) {
   const [reponses, setReponses] = useState(VIDE);
   const [precisions, setPrecisions] = useState(VIDE);
   const [erreur, setErreur] = useState('');
+  /** Ce que la muse a décidé pour chaque réponse : une relance, ou rien à ajouter. */
+  const [relances, setRelances] = useState(VIDE);
+  const [lecture, setLecture] = useState(false);
 
   const aller = (e: Ecran, rang = n) => {
     setErreur('');
@@ -71,7 +74,7 @@ export default function Interview(p: Props) {
     setMuse(m);
     aller('preparation');
     try {
-      const l = await p.questions(m, genre || 'romance');
+      const l = await p.questions(m, genre || 'romance', format || 'Carrousel');
       setListe(l);
       setOrdre([0, 1, 2]);
       setPassees([]);
@@ -98,10 +101,23 @@ export default function Interview(p: Props) {
   };
   const continuer = (pr = precisions) => (n < 2 ? aller('question', n + 1) : void ecrire(reponses, pr));
 
-  const valider = () => {
+  const valider = async () => {
+    if (lecture) return;
     const t = reponses[n].trim();
     if (!t) return setErreur(suivanteLibre >= 0 ? 'Écris au moins une phrase, ou passe cette question.' : 'Écris au moins une phrase.');
-    if (t.length < COURTE) return aller('relance');
+    setErreur('');
+    setLecture(true);
+    let relance = t.length < COURTE ? q.relance : '';
+    try {
+      const avant = ordre.slice(0, n).map((o, i) => ({ question: liste[o].question, texte: `${reponses[i]} ${precisions[i]}`.trim() }));
+      const d = await appel<{ decide: boolean; relance?: string }>('POST', '/relance', { muse: q.muse, question: q.question, texte: t, avant, format, genre: genre || undefined });
+      if (d.decide) relance = d.relance || '';
+    } catch { /* La muse garde sa relance toute prête. */ }
+    setLecture(false);
+    if (relance) {
+      setRelances(remplacer(relances, relance));
+      return aller('relance');
+    }
     const pr = remplacer(precisions, '');
     setPrecisions(pr);
     continuer(pr);
@@ -260,15 +276,15 @@ export default function Interview(p: Props) {
             <>
               <h1 className="question">{q.question}</h1>
               <p className="sous-titre" style={{ fontSize: 17 }}>Plus ta réponse est détaillée, plus tes idées seront personnelles.</p>
-              <textarea key={`q${n}`} className="zone reponse" aria-label="Ta réponse" rows={5} maxLength={3000} placeholder="Écris comme tu parlerais à une amie." value={reponses[n]} onChange={(e) => { setReponses(remplacer(reponses, e.target.value)); setErreur(''); }} />
+              <textarea key={`q${n}`} className="zone reponse" aria-label="Ta réponse" readOnly={lecture} rows={5} maxLength={3000} placeholder="Écris comme tu parlerais à une amie." value={reponses[n]} onChange={(e) => { setReponses(remplacer(reponses, e.target.value)); setErreur(''); }} />
               {erreur && <p className="erreur" role="alert">{erreur}</p>}
-              <button className="btn plein" onClick={valider}>{n < 2 ? 'Question suivante' : 'Terminer'}</button>
-              {suivanteLibre >= 0 && <button className="lien" onClick={passer}>Passer cette question</button>}
+              <button className="btn plein" onClick={() => void valider()} aria-busy={lecture}>{lecture ? 'Ta muse te lit' : n < 2 ? 'Question suivante' : 'Terminer'}</button>
+              {suivanteLibre >= 0 && !lecture && <button className="lien" onClick={passer}>Passer cette question</button>}
             </>
           ) : (
             <>
               <div className="ta-reponse"><span className="etiquette">Ta réponse</span>{reponses[n]}</div>
-              <h1 className="question">{q.relance}</h1>
+              <h1 className="question">{relances[n]}</h1>
               <textarea key={`r${n}`} className="zone precision" aria-label="Ta précision" rows={4} maxLength={900} placeholder="Complète ta réponse, ou passe à la suite." value={precisions[n]} onChange={(e) => { setPrecisions(remplacer(precisions, e.target.value)); setErreur(''); }} />
               {erreur && <p className="erreur" role="alert">{erreur}</p>}
               <div className="rangee">

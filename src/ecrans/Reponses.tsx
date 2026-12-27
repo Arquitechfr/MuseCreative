@@ -58,7 +58,7 @@ export default function Reponses() {
         <main className="contenu message">
           <h1 className="t1">Ta muse n'a encore rien noté</h1>
           <p className="sous-titre">Tes réponses seront gardées ici après ta première interview.</p>
-          {(!etat.prochaine || etat.payante) && <button className="btn moyen" onClick={() => aller('/interview')}>Commencer l'interview</button>}
+          {(!etat.prochaine || etat.payante) && <button className="btn moyen" onClick={() => aller('/interview')}>Invoque ta muse</button>}
         </main>
       </Page>
     );

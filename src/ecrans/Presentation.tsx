@@ -10,7 +10,8 @@ const EXEMPLE = {
   reponse: "Elle a écrit à son ex qu'elle l'aimait encore, et elle n'a jamais posté la lettre. Dix ans plus tard, il l'aide à déménager et il la trouve au fond d'un carton.",
   titre: 'La lettre jamais postée',
   accroche: "Elle lui a écrit qu'elle l'aimait encore, et il ne l'a jamais su.",
-  images: ["La lettre, et ce qu'elle osait lui avouer.", 'Le moment où elle décide de ne pas la poster.', "Dix ans plus tard, le jour où il vient l'aider à déménager.", "Le carton, juste avant qu'il lise."],
+  pistes: ["Raconte la lettre et ce qu'elle osait enfin lui avouer.", 'Montre le moment où elle décide de ne pas la poster.', "Emmène tes lectrices dix ans plus tard, devant le carton qu'il ouvre."],
+  realisation: "Ouvre sur l'enveloppe fermée et arrête-toi juste avant qu'il lise, pour laisser tes lectrices imaginer la suite.",
 };
 
 const QUESTION_SCENE = "Ils se plaisent et ils sont adultes. Qu'est-ce qui les empêche d'être ensemble ?";
@@ -20,7 +21,7 @@ const IDEES_SCENE = ['Le premier qui part a perdu', 'La cuisine de sa grand-mèr
 const ETAPES: [string, React.ReactNode][] = [
   ['Choisis ton format et ton genre', 'Carrousel, reel ou texte, puis le genre de ton livre, pour que les questions lui correspondent.'],
   ['Choisis ta muse', <><b>La Bestfriend</b> plaisante et s'emballe pour tes personnages. <b>L'ennemie</b> ne te croit pas sur parole et te pousse à préciser. <b>La neutre</b> reste posée et va chercher le fond de ton histoire.</>],
-  ['Raconte ton livre', 'Trois questions, une à la fois. Si ta réponse est courte, ta muse te relance. Tu peux aussi passer une question.'],
+  ['Raconte ton livre', "Trois questions, une à la fois. Si un détail mérite d'être creusé, ta muse te relance. Tu peux aussi passer une question."],
   ['Découvre tes idées', 'Tes réponses deviennent trois idées de posts, prêtes à être développées avec ta propre voix.'],
 ];
 
@@ -50,7 +51,7 @@ function useVu<T extends HTMLElement>(part = .4) {
       if (!x.isIntersecting) return;
       setVu(true);
       o.disconnect();
-    }, { threshold: part });
+    }, { threshold: part, rootMargin: '99999px 0px 0px 0px' });
     o.observe(ref.current);
     return () => o.disconnect();
   }, [part]);
@@ -61,9 +62,9 @@ const QUESTIONS: [string, React.ReactNode][] = [
   ["Est-ce que l'IA écrit à ma place ?", "Non. Elle ne rédige pas tes publications. Elle lit tes réponses, repère ce qui mérite d'être raconté et te propose un angle, une accroche possible et des points à développer. C'est toi qui écris, avec ta voix."],
   ['Les idées sont-elles vraiment personnalisées à mon roman ?', "Oui. Chaque idée part d'une de tes réponses, jamais d'une liste toute faite. Plus tu donnes de détails sur tes scènes et tes personnages, plus tes idées sont précises."],
   ['Puis-je utiliser les idées pour Instagram, TikTok ou Facebook ?', "Oui. Tu choisis ton format avant l'interview : un carrousel, un reel ou un texte. Tu publies ensuite où tu veux, y compris sur Threads. Muse ne publie rien à ta place."],
-  ['Est-ce que je risque de spoiler mon livre ?', "Ta muse ne connaît que ce que tu lui dis pendant l'interview. Garde tes secrets pour toi et parle-lui des émotions, des relations et des scènes que tu peux montrer."],
+  ['Est-ce que je risque de spoiler mon livre ?', "Ta muse ne connaît que ce que tu lui dis pendant l'interview. Si tu lui confies un secret, écris simplement que tu ne veux pas le révéler : elle l'écarte de tes idées. Relis-les quand même avant de publier."],
   ['Est-ce que mon livre doit être terminé ?', "Non. Tu peux commencer pendant l'écriture, avant la sortie, ou une fois ton livre sorti."],
-  ["Est-ce que Muse marche pour d'autres genres que la romance ?", "Oui, tu indiques ton genre avant l'interview. Muse est d'abord pensée pour la romance, avec des questions propres à la dark romance, à la romantasy, à l'historique ou au suspense. Pour un autre genre, elle te pose des questions qui conviennent à tous les romans."],
+  ["Est-ce que Muse marche pour d'autres genres que la romance ?", "Oui, tu indiques ton genre avant l'interview. Muse est d'abord pensée pour la romance, avec des questions propres à la dark romance, à la romantasy, à l'historique ou au suspense. Elle en a aussi pour la fantasy, le thriller et le cosy mystery. Pour un autre genre, elle te pose des questions qui conviennent à tous les romans."],
   ["C'est vraiment gratuit ?", "Oui. L'essai se fait sans compte : 3 questions, et tes 3 idées s'affichent juste après. Avec un compte gratuit, ta muse t'interroge ensuite une fois par mois et te trouve 5 idées. L'offre Premium arrivera plus tard pour celles qui veulent organiser toute leur communication."],
   ['Que deviennent mes réponses ?', <>Sans compte, elles servent à trouver tes idées et ne sont pas enregistrées. Avec un compte, elles sont gardées dans ton espace, où tu peux les modifier ou les supprimer. L'IA est hébergée en France. <Link to="/politique-de-confidentialite">Lire la politique de confidentialité</Link></>],
 ];
@@ -89,8 +90,10 @@ function Apercu() {
           <p className="etiquette">Ton idée de carrousel</p>
           <h3 className="t2 angle">{EXEMPLE.titre}</h3>
           <div className="accroche-idee"><p className="etiquette">Une accroche possible</p><p className="t2">{EXEMPLE.accroche}</p></div>
-          <p className="etiquette">Ce que tu peux raconter sur chaque image</p>
-          <ol className="vignettes">{EXEMPLE.images.map((t, i) => <li key={t}><span className="etiquette">Image {i + 1}</span>{t}</li>)}</ol>
+          <p className="etiquette">Ce que tu peux raconter</p>
+          <ul className="vignettes">{EXEMPLE.pistes.map((t) => <li key={t}>{t}</li>)}</ul>
+          <p className="etiquette">Une piste pour ton carrousel</p>
+          <p className="courant">{EXEMPLE.realisation}</p>
         </div>
         <p className="petit au-centre">Ce livre est inventé pour l'exemple.</p>
       </div>
@@ -184,8 +187,51 @@ function Comparaison() {
   );
 }
 
+const PRINCIPES = [
+  ['Pas de contenu générique', "Les propositions s'appuient sur les particularités de ton histoire, pas sur une simple liste de prompts pour auteurs."],
+  ['Ta voix reste la tienne', "Muse t'aide à trouver quoi raconter, et c'est toujours toi qui choisis comment le raconter."],
+  ['Pas besoin de spoiler', 'Explore les émotions, les thèmes et les relations de ton roman sans dévoiler les secrets de ton intrigue.'],
+];
+
+/** L'écran se fige et les trois principes se succèdent au défilement. */
+function Principes() {
+  const ref = useRef<HTMLElement>(null);
+  const [actif, setActif] = useState(0);
+  useEffect(() => {
+    let image = 0;
+    const suivre = () => {
+      cancelAnimationFrame(image);
+      image = requestAnimationFrame(() => {
+        const r = ref.current?.getBoundingClientRect();
+        if (r) setActif(Math.min(PRINCIPES.length - 1, Math.max(0, Math.floor((-r.top / (r.height - innerHeight)) * PRINCIPES.length))));
+      });
+    };
+    suivre();
+    addEventListener('scroll', suivre, { passive: true });
+    addEventListener('resize', suivre);
+    return () => {
+      cancelAnimationFrame(image);
+      removeEventListener('scroll', suivre);
+      removeEventListener('resize', suivre);
+    };
+  }, []);
+  return (
+    <section className="principes" ref={ref} aria-label="Ce que Muse Créative te promet">
+      <div className="fige">
+        {PRINCIPES.map(([titre, texte], i) => (
+          <div key={titre} className={i === actif ? 'principe actif' : i < actif ? 'principe passe' : 'principe'}>
+            <h3 className="t1">{titre}</h3>
+            <p className="sous-titre">{texte}</p>
+          </div>
+        ))}
+        <div className="avancee" aria-hidden="true">{PRINCIPES.map(([t], i) => <span key={t} className={i <= actif ? 'fait' : ''} />)}</div>
+      </div>
+    </section>
+  );
+}
+
 export default function Presentation({ commencer }: { commencer: () => void }) {
-  const bouton = <button className="btn moyen appel" onClick={commencer}>Trouver mes prochaines idées de posts</button>;
+  const bouton = <button className="btn moyen appel" onClick={commencer}>Invoque ta muse</button>;
   return (
     <Page poussiere>
       <main className="presentation">
@@ -206,17 +252,14 @@ export default function Presentation({ commencer }: { commencer: () => void }) {
             <p className="sous-titre">Tu n'as pas écrit un roman comme les autres. Alors pourquoi ta communication devrait-elle ressembler à celle de tout le monde ?</p>
           </div>
           <Comparaison />
-          <div className="principes">
-            <div><h3 className="t2">Pas de contenu générique</h3><p className="courant">Les propositions s'appuient sur les particularités de ton histoire, pas sur une simple liste de prompts pour auteurs.</p></div>
-            <div><h3 className="t2">Ta voix reste la tienne</h3><p className="courant">Muse t'aide à trouver quoi raconter. C'est toujours toi qui choisis comment le raconter.</p></div>
-            <div><h3 className="t2">Pas besoin de spoiler</h3><p className="courant">Explore les émotions, les thèmes et les relations de ton roman sans dévoiler les secrets de ton intrigue.</p></div>
-          </div>
         </section>
+
+        <Principes />
 
         <section className="partie-accueil" aria-labelledby="offres">
           <h2 id="offres" className="t1 section au-centre">Choisis comment avancer avec ta muse</h2>
           <Offres actions={[
-            <button key="d" className="btn plein" onClick={commencer}>Faire mon interview</button>,
+            <button key="d" className="btn plein" onClick={commencer}>Invoque ta muse</button>,
             <Link key="g" className="btn2 plein" to="/inscription">Créer mon compte gratuit</Link>,
             <Link key="p" className="btn2 plein" to="/offre">Me prévenir de l'ouverture</Link>,
           ]} />

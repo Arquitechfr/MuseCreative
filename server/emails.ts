@@ -10,7 +10,6 @@ interface Message { a: string; sujet: string; html: string; texte: string; repon
 /** Hors production et sans clé Brevo, les emails sont gardés ici au lieu de partir. */
 export const emailsNonEnvoyes: Message[] = [];
 
-
 export async function envoyer(m: Message): Promise<void> {
   if (!process.env.BREVO_API_KEY) {
     if (enProduction) throw new Error('BREVO_API_KEY manquante');
@@ -30,7 +29,7 @@ export async function envoyer(m: Message): Promise<void> {
 
 export const echapper = (t: string) => t.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-type BlocPost = Pick<Post, 'titre' | 'format' | 'lignes' | 'plans' | 'angle' | 'pourquoi' | 'accroche'>;
+type BlocPost = Pick<Post, 'titre' | 'format' | 'lignes' | 'plans' | 'angle' | 'pourquoi' | 'accroche' | 'realisation'>;
 
 const SERIF = "'Cormorant Garamond', Georgia, 'Times New Roman', serif";
 const SANS = "'Plus Jakarta Sans', 'Helvetica Neue', Arial, sans-serif";
@@ -41,7 +40,8 @@ function blocPost(p: BlocPost): string {
   const corps = p.format === 'Texte' && !p.accroche
     ? p.lignes.map((l) => `<p style="margin:0 0 10px;font-size:16px;line-height:1.7">${echapper(l)}</p>`).join('')
     : `<ol style="margin:0;padding-left:22px;font-size:16px;line-height:1.75">${p.lignes.map((l, i) => `<li>${echapper(l)}${p.plans[i] ? `<br><span style="font-size:14px;color:#5C5449">À filmer : ${echapper(p.plans[i])}</span>` : ''}</li>`).join('')}</ol>`;
-  return `<tr><td style="border-top:1px solid #E3D4BC;padding:22px 0 26px">${debut}<h2 style="margin:0 0 10px;font-family:${SERIF};font-weight:500;font-size:28px;line-height:1.1">${echapper(p.titre)}</h2>${idee}${corps}</td></tr>`;
+  const piste = p.realisation ? `<p style="margin:16px 0 4px;font-size:13px;font-weight:600;color:#7A6035">Une piste pour ${p.format === 'Texte' ? 'ton post' : p.format === 'Reel' ? 'ton reel' : 'ton carrousel'}</p><p style="margin:0;font-size:16px;line-height:1.6">${echapper(p.realisation)}</p>` : '';
+  return `<tr><td style="border-top:1px solid #E3D4BC;padding:22px 0 26px">${debut}<h2 style="margin:0 0 10px;font-family:${SERIF};font-weight:500;font-size:28px;line-height:1.1">${echapper(p.titre)}</h2>${idee}${corps}${piste}</td></tr>`;
 }
 
 interface Modele { titre: string; intro: string; posts?: BlocPost[]; suite: { titre: string; texte: string; bouton: string; lien: string }; pied: string }
@@ -59,7 +59,7 @@ ${(o.posts || []).map(blocPost).join('\n')}
 </table></td></tr></table>
 <p style="max-width:600px;margin:20px auto 0;font-size:13px;line-height:1.6;color:#4F473C">${echapper(o.pied)}</p>
 </td></tr></table></body></html>`;
-  const posts = (o.posts || []).map((p) => `${p.titre}\n${p.accroche ? `${p.angle}\n${p.pourquoi}\nUne accroche possible : ${p.accroche}\nCe que tu peux raconter :\n` : ''}${p.lignes.map((l, i) => (p.format === 'Texte' && !p.accroche ? l : `${i + 1}. ${l}${p.plans[i] ? `\n   À filmer : ${p.plans[i]}` : ''}`)).join('\n')}`).join('\n\n');
+  const posts = (o.posts || []).map((p) => `${p.titre}\n${p.accroche ? `${p.angle}\n${p.pourquoi}\nUne accroche possible : ${p.accroche}\nCe que tu peux raconter :\n` : ''}${p.lignes.map((l, i) => (p.format === 'Texte' && !p.accroche ? l : `${i + 1}. ${l}${p.plans[i] ? `\n   À filmer : ${p.plans[i]}` : ''}`)).join('\n')}${p.realisation ? `\nUne piste : ${p.realisation}` : ''}`).join('\n\n');
   const texte = [o.titre, o.intro, posts, `${o.suite.titre}\n${o.suite.texte}\n${o.suite.lien}`, o.pied].filter(Boolean).join('\n\n');
   return { html, texte };
 }
@@ -80,7 +80,7 @@ export function emailQuestions() {
     sujet: 'Ta muse a 3 questions pour toi',
     ...composer({
       titre: 'Ta muse est revenue', intro: 'Elle a relu tes réponses et part de là.',
-      suite: { titre: 'Elle a 3 questions pour toi', texte: 'Réponds quand tu veux. Tu repars avec 5 idées de posts.', bouton: "Commencer l'interview", lien: `${SITE}/mon-espace` },
+      suite: { titre: 'Elle a 3 questions pour toi', texte: 'Réponds quand tu veux. Tu repars avec 5 idées de posts.', bouton: 'Invoque ta muse', lien: `${SITE}/mon-espace` },
       pied: "Tu reçois cet email parce que tu as demandé à être prévenue. Tu peux l'arrêter dans ton compte.",
     }),
   };

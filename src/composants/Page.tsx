@@ -49,7 +49,7 @@ export default function Page({ children, poussiere, onglets, sansCompte, nomFond
           <nav aria-label="Liens légaux">
             <Link to="/mentions-legales">Mentions légales</Link>
             <Link to="/politique-de-confidentialite">Confidentialité</Link>
-            <span className="signature">Fait par une autrice, pour les auteurs</span>
+            <span>Un site <a href="https://fullmoonbook.fr/" target="_blank" rel="noopener">Full Moon Book</a></span>
           </nav>
         </div>
       </footer>

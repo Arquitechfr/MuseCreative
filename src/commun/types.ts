@@ -3,7 +3,7 @@ export type CleMuse = 'Amie' | 'Ennemie' | 'Neutre';
 export type ChoixMuse = CleMuse | 'Toutes';
 export type Format = 'Carrousel' | 'Reel' | 'Texte';
 
-export type Genre = 'contemporaine' | 'dark' | 'romantasy' | 'historique' | 'suspense' | 'romance' | 'autre';
+export type Genre = 'contemporaine' | 'dark' | 'romantasy' | 'historique' | 'suspense' | 'romance' | 'fantasy' | 'thriller' | 'cosy' | 'autre';
 export type Angle = 'Storytelling' | 'Conversation' | 'Polémique';
 
 export interface QuestionPosee {
@@ -53,8 +53,10 @@ export interface Post {
   angle?: Angle;
   pourquoi?: string;
   accroche?: string;
-  /** Ce que l'autrice peut raconter, en 4 points. */
+  /** Ce que l'autrice peut raconter : 2 ou 3 pistes, 4 dans les idées d'avant le 27/12/2026. */
   lignes: string[];
+  /** Une piste de mise en forme pour le format choisi. Absente des idées d'avant le 27/12/2026. */
+  realisation?: string;
   /** Ce qu'il faut filmer, pour un reel. */
   plans: string[];
   /** 0 : en écriture, 1 : avant la sortie, 2 : après la sortie */
@@ -94,5 +96,5 @@ export interface OffrePublique {
 export interface EssaiDecouverte {
   format: Format;
   reponses: ReponseDonnee[];
-  posts: { titre: string; angle: Angle; pourquoi: string; accroche: string; lignes: string[]; plans: string[]; moment: number; reponse: number }[];
+  posts: { titre: string; angle: Angle; pourquoi: string; accroche: string; lignes: string[]; realisation?: string; plans: string[]; moment: number; reponse: number }[];
 }

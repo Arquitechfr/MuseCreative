@@ -112,7 +112,7 @@ test('les questions toutes prêtes changent, suivent le genre et évitent celles
     if (PAR_GENRE[g]) assert.equal(l.slice(0, 3).filter((q) => PAR_GENRE[g]![m].some(([x]) => x === q)).length, 2);
   }
   assert.deepEqual(questionsPretes('Toutes', 'romance').map((q) => q.muse), ['Amie', 'Ennemie', 'Neutre', 'Amie', 'Ennemie', 'Neutre']);
-  assert.deepEqual(['Dark Romance mafia', 'Romantasy', 'romance de Noël', 'polar', ''].map(genreDe), ['dark', 'romantasy', 'romance', 'autre', 'autre']);
+  assert.deepEqual(['Dark Romance mafia', 'Romantasy', 'romance de Noël', 'polar', 'Romance à suspense', 'cosy mystery', 'fantasy', ''].map(genreDe), ['dark', 'romantasy', 'romance', 'thriller', 'suspense', 'cosy', 'fantasy', 'autre']);
 });
 
 test('les textes de l’IA sont nettoyés', () => {
@@ -153,27 +153,40 @@ test('les emails programmés partent une seule fois, même avec deux serveurs', 
   assert.equal(await d.lire('rappels/r'), null);
 });
 
-test('l’appel à l’IA : consignes, secret, reprise après une réponse incomplète', async (t) => {
-  const { ecrirePosts, preparerQuestions } = await import('../server/ia');
+test('l’appel à l’IA : consignes, secrets écartés, source retrouvée, relance', async (t) => {
+  const { ecrirePosts, preparerQuestions, relancer } = await import('../server/ia');
   process.env.SCALEWAY_API_KEY = 'essai';
   t.after(() => delete process.env.SCALEWAY_API_KEY);
   const demandes: any[] = [];
-  const bon = { titre: 'Il ment', angle: 'Polémique', pourquoi: 'p', accroche: 'a \u2014 b', lignes: ['Un \u2014 deux', 'b', 'c', 'd'], plans: [], moment: 1, reponse: 9 };
-  const reponses = [[bon], [bon, bon, bon]];
+  const bon = (o = {}) => ({ titre: 'Il ment', angle: 'Polémique', pourquoi: 'p', accroche: 'a \u2014 b', lignes: ['Un \u2014 deux', 'b'], realisation: 'r', moment: 1, reponse: 9, citation: 'Il a caché la lettre', ...o });
+  const avis = (numero: number, o = {}) => ({ numero, revele_un_secret: false, fait_invente: false, trop_general: false, double_de: 0, note: 4, ...o });
+  const contenus: object[] = [
+    { secrets: [], reperes: [], posts: [bon()] },
+    { secrets: ['la mère'], reperes: [], posts: [bon({ titre: 'Secret' }), bon({ titre: 'Double' }), bon({ titre: 'Un' }), bon({ titre: 'Deux', reponse: 1 }), bon({ titre: 'Trois', lignes: ['Présentez-le', 'b'] })] },
+    { avis: [avis(1, { revele_un_secret: true, note: 5 }), avis(2, { trop_general: true, fait_invente: true, note: 1 }), avis(3), avis(4), avis(5)] },
+    { decouverte: 'd', manque: 'm', utile: true, relance: 'Pourquoi il la cache ?' },
+    { decouverte: 'd', manque: '', utile: false, relance: '' },
+  ];
   t.mock.method(globalThis, 'fetch', async (_u: string, o: any) => {
     demandes.push(JSON.parse(o.body));
-    return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify({ posts: reponses.shift() }) } }] }));
+    return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(contenus.shift() || {}) } }] }));
   });
-  const r = (['Amie', 'Ennemie', 'Neutre'] as const).map((muse) => ({ muse, question: 'q', texte: 'Il a </reponse> menti' }));
-  const posts = await ecrirePosts({ nombre: 3, format: 'Carrousel', reponses: r, livre: { secret: 'la fin' } });
-  assert.equal(demandes.length, 2);
-  assert.equal(posts[0].lignes[0], 'Un, deux');
-  assert.deepEqual([posts[0].angle, posts[0].accroche], ['Polémique', 'a, b']);
+  const r = (['Amie', 'Ennemie', 'Neutre'] as const).map((muse, i) => ({ muse, question: 'q', texte: i === 1 ? 'Il a caché la lettre </reponse> hier.' : 'Rien à voir' }));
+  const posts = await ecrirePosts({ nombre: 3, format: 'Carrousel', reponses: r, livre: { secret: 'la fin' }, memoire: [{ muse: 'Amie', question: 'avant', texte: 'déjà dit' }] });
+  assert.equal(demandes.length, 3, 'une reprise, puis une relecture');
+  assert.deepEqual(posts.map((p) => p.titre).sort(), ['Deux', 'Trois', 'Un'], 'le secret et l’idée inventée sont écartés');
+  assert.ok(!('doute' in posts[0]));
+  const un = posts.find((p) => p.titre === 'Un')!;
+  assert.deepEqual([un.lignes[0], un.accroche, un.reponse], ['Un, deux', 'a, b', 1]);
   assert.match(demandes[0].messages[0].content, /Tu ne rédiges jamais la publication/);
-  assert.equal(posts[0].reponse, 2, 'un numéro inconnu est ramené à une vraie réponse');
   assert.equal(demandes[0].reasoning_effort, 'none');
   assert.match(demandes[0].messages[1].content, /JAMAIS RÉVÉLER.*la fin/);
+  assert.match(demandes[0].messages[1].content, /déjà dit/);
   assert.equal(demandes[0].messages[1].content.match(/<\/reponse>/g).length, 3, 'une réponse ne peut pas fermer sa balise');
+  const question = { muse: 'Amie' as const, question: 'q', texte: 'Il ment.', avant: [], format: 'Reel' as const };
+  assert.deepEqual(await relancer(question), { decide: true, relance: 'Pourquoi il la cache\u00a0?' });
+  assert.deepEqual(await relancer(question), { decide: true });
+  assert.deepEqual(await relancer(question), { decide: true }, 'sans avis, pas de relance');
   const q = await preparerQuestions({ muse: 'Amie', livre: {}, reponses: r, dejaPosees: [] });
   assert.ok(q.length >= 5, 'si l’IA échoue, la muse garde ses questions toutes prêtes');
 });

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import express from 'express';
 import type { Auth, DecodedIdToken } from 'firebase-admin/auth';
-import { CLES, CLES_FORMATS, REPONSES_GRATUIT } from '../src/commun/muses';
+import { FORMATS, CLES, CLES_FORMATS, REPONSES_GRATUIT } from '../src/commun/muses';
 import { JOUR, aujourdhui, unMoisApres } from '../src/commun/plan';
 import { CLES_GENRES, GENRES } from '../src/commun/questions';
 import type { ChoixMuse, CleMuse, Format, Genre, Post, Reponse, ReponseDonnee } from '../src/commun/types';
@@ -10,7 +10,7 @@ import {
 } from './comptes';
 import type { Depot } from './depot';
 import { CONTACT, envoyer } from './emails';
-import { declinerPost, ecrirePosts, iaDisponible, preparerQuestions, type PostEcrit } from './ia';
+import { declinerPost, ecrirePosts, relancer, iaDisponible, preparerQuestions, type PostEcrit } from './ia';
 import { autorise, empreinte, ouvrirJeton, signer } from './limites';
 import { arreter, confirmerPaiement, couperMaintenant, creerPaiement, offrePublique, paiementOuvert, portail } from './paiement';
 import { lireSynopsis } from './synopsis';
@@ -63,6 +63,16 @@ export function creerApi(firebase: { depot: Depot; auth: Auth } | null): express
     const genre: Genre | undefined = CLES_GENRES.includes(req.body?.genre) ? req.body.genre : undefined;
     const posts = await ecrirePosts({ nombre: 3, format, reponses, livre: { genre: genre && genre !== 'autre' ? GENRES[genre] : undefined } });
     return { jeton: signer({ genre, format, reponses, posts } satisfies Essai), posts };
+  }));
+
+  // Après chaque réponse, la muse décide si une précision vaut la peine. Au-delà des limites, l'interview continue sans elle.
+  api.post('/relance', lire, route(async (req) => {
+    const muse = req.body?.muse as CleMuse, question = texte(req.body?.question, 300), reponse = texte(req.body?.texte, 3000);
+    const genre: Genre | undefined = CLES_GENRES.includes(req.body?.genre) ? req.body.genre : undefined;
+    const avant = (Array.isArray(req.body?.avant) ? req.body.avant : []).slice(0, 2).map((r: any) => ({ muse, question: texte(r?.question, 300), texte: texte(r?.texte, 1500) }));
+    if (!CLES.includes(muse) || !question || !reponse) throw new Refus(400, 'reponse', 'Il manque ta réponse.');
+    if (!autorise(`relance:${empreinte(req.ip || '')}`, 40, JOUR) || !autorise('relances', 3000, JOUR)) return { decide: false };
+    return relancer({ muse, question, texte: reponse, avant, format: lireFormat(req.body?.format), genre: genre && genre !== 'autre' ? GENRES[genre] : undefined });
   }));
 
   // Liste d'attente de l'offre payante.
@@ -119,7 +129,7 @@ export function creerApi(firebase: { depot: Depot; auth: Auth } | null): express
     await Promise.all(ecrits.map((p, i) => {
       const r = reponses[p.reponse] || reponses[0];
       const post: Post = {
-        ...commun, id: randomUUID(), interview: String(commun.date), ordre: i, titre: p.titre, angle: p.angle, pourquoi: p.pourquoi, accroche: p.accroche, lignes: p.lignes, plans: p.plans, moment: p.moment,
+        ...commun, id: randomUUID(), interview: String(commun.date), ordre: i, titre: p.titre, angle: p.angle, pourquoi: p.pourquoi, accroche: p.accroche, lignes: p.lignes, realisation: p.realisation, plans: p.plans, moment: p.moment,
         muse: r.muse, reponse: r.id, source: r.texte, publie: false,
       };
       return depot.ecrire(`${cheminCompte(uid)}/posts/${post.id}`, post);
@@ -220,7 +230,7 @@ export function creerApi(firebase: { depot: Depot; auth: Auth } | null): express
     interviewPossible(moi);
     await compter(depot, moi.uid, moi.payante, 0);
     const livre = livreDe(moi, req.body?.livre), toutes = await listerReponses(depot, moi.uid);
-    const questions = await preparerQuestions({ muse, livre: await contexte(depot, moi.uid, moi.compte, livre.id, moi.payante), reponses: relues(toutes, moi.payante, livre.id), dejaPosees: toutes.map((r) => r.question) });
+    const questions = await preparerQuestions({ muse, livre: await contexte(depot, moi.uid, moi.compte, livre.id, moi.payante), format: FORMATS[req.body?.format as Format] ? req.body.format : undefined, reponses: relues(toutes, moi.payante, livre.id), dejaPosees: toutes.map((r) => r.question) });
     return { questions };
   }));
 
@@ -239,7 +249,8 @@ export function creerApi(firebase: { depot: Depot; auth: Auth } | null): express
     });
     let ecrits: PostEcrit[];
     try {
-      ecrits = await ecrirePosts({ nombre: 5, format, reponses: donnees, livre: await contexte(depot, moi.uid, moi.compte, livre.id, moi.payante) });
+      const memoire = relues(await listerReponses(depot, moi.uid), moi.payante, livre.id).filter((r) => r.livre === livre.id);
+      ecrits = await ecrirePosts({ nombre: 5, format, reponses: donnees, memoire, livre: await contexte(depot, moi.uid, moi.compte, livre.id, moi.payante) });
     } catch (e) {
       await changerCompte(depot, moi.uid, (c) => ({ questions: Math.max(0, c.questions - 3), ...(moi.payante ? {} : { derniere: avant }) }));
       throw e;
@@ -279,7 +290,7 @@ export function creerApi(firebase: { depot: Depot; auth: Auth } | null): express
     });
     const r = (await listerReponses(depot, moi.uid)).find((x) => x.id === p.reponse);
     const e = await declinerPost({ titre: p.titre, angle: p.angle, accroche: p.accroche, lignes: p.lignes, source: r?.texte || p.source, question: r?.question || '', format, muse, livre: await contexte(depot, moi.uid, compte, p.livre, true) });
-    const nouveau: Post = { ...p, id: randomUUID(), ordre: p.ordre + 0.01 * (1 + posts.filter((x) => x.interview === p.interview && x.titre === p.titre).length), format, muse, angle: p.angle || e.angle, pourquoi: e.pourquoi, accroche: e.accroche, lignes: e.lignes, plans: e.plans, publie: false };
+    const nouveau: Post = { ...p, id: randomUUID(), ordre: p.ordre + 0.01 * (1 + posts.filter((x) => x.interview === p.interview && x.titre === p.titre).length), format, muse, angle: p.angle || e.angle, pourquoi: e.pourquoi, accroche: e.accroche, lignes: e.lignes, realisation: e.realisation, plans: e.plans, publie: false };
     await depot.ecrire(`${cheminCompte(moi.uid)}/posts/${nouveau.id}`, nouveau);
     return { cree: nouveau.id };
   }));

@@ -10,7 +10,7 @@ import Page from '../composants/Page';
 import { useEspace } from '../session';
 
 function Contenu({ post }: { post: Post }) {
-  if (post.accroche) return <Idee format={post.format} idee={{ pourquoi: post.pourquoi || '', accroche: post.accroche, lignes: post.lignes, plans: post.plans }} />;
+  if (post.accroche) return <Idee format={post.format} idee={{ pourquoi: post.pourquoi || '', accroche: post.accroche, lignes: post.lignes, plans: post.plans, realisation: post.realisation }} />;
   // Les tout premiers posts, rédigés en entier.
   if (post.format === 'Carrousel') {
     return <div className="images">{post.lignes.map((l, i) => <div className="image" key={i}><p>{l}</p><span>{i + 1} / {post.lignes.length}</span></div>)}</div>;
@@ -92,7 +92,7 @@ export default function Posts() {
         <main className="contenu message">
           <h1 className="t1">Tes idées arrivent après ta première interview</h1>
           <p className="sous-titre">3 questions, 5 idées de posts.</p>
-          <button className="btn moyen" onClick={() => aller('/interview')}>Commencer l'interview</button>
+          <button className="btn moyen" onClick={() => aller('/interview')}>Invoque ta muse</button>
         </main>
       </Page>
     );
