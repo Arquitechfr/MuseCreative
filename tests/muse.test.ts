@@ -154,7 +154,7 @@ test('les emails programmés partent une seule fois, même avec deux serveurs', 
 });
 
 test('l’appel à l’IA : consignes, secrets écartés, source retrouvée, relance', async (t) => {
-  const { ecrirePosts, preparerQuestions, relancer } = await import('../server/ia');
+  const { ecrirePosts, preparerQuestions, relancer, retirerSecrets } = await import('../server/ia');
   process.env.SCALEWAY_API_KEY = 'essai';
   t.after(() => delete process.env.SCALEWAY_API_KEY);
   const demandes: any[] = [];
@@ -188,6 +188,8 @@ test('l’appel à l’IA : consignes, secrets écartés, source retrouvée, rel
   assert.deepEqual(await relancer(question), { decide: true });
   assert.deepEqual(await relancer(question), { decide: true }, 'sans avis, pas de relance');
   assert.deepEqual(await relancer({ ...question, texte: 'Le père.' }), { decide: false }, 'une réponse de deux mots garde la relance toute prête');
+  const tri = await retirerSecrets([{ muse: 'Amie', question: 'q', texte: "Il apporte du thé. C'est lui le coupable mais ça je ne le dirai jamais." }, { muse: 'Amie', question: 'q', texte: "Elle a pleuré. Je ne veux pas dire pourquoi, c'est la révélation : sa mère." }, { muse: 'Amie', question: 'q', texte: "Elle ne peut pas lui dire son secret." }]);
+  assert.deepEqual(tri.sures.map((x) => x.texte), ['Il apporte du thé.', 'Elle a pleuré.', "Elle ne peut pas lui dire son secret."], 'une phrase gardée pour elle est retirée, un non-dit entre personnages reste');
   const q = await preparerQuestions({ muse: 'Amie', livre: {}, reponses: r, dejaPosees: [] });
   assert.ok(q.length >= 5, 'si l’IA échoue, la muse garde ses questions toutes prêtes');
 });
